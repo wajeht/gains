@@ -1,3 +1,3 @@
 <template>
-  <h1>welcome to login</h1>
+  <h1>Login</h1>
 </template>
