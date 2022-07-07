@@ -12,12 +12,13 @@
       <!-- title -->
       <h1 class="mb-3">Forget Password</h1>
 
-      <!-- error -->
+      <!-- alert -->
       <div
-        v-if="alert.length"
-        class="mb-3 alert alert-success animate__animated animate__zoomIn animate__faster"
+        v-if="alert.type"
+        :class="`alert-${alert.type}`"
+        class="mb-3 alert animate__animated animate__zoomIn animate__faster"
       >
-        <span>{{ alert }}</span>
+        <span>{{ alert.msg }}</span>
       </div>
 
       <!-- email -->
@@ -54,23 +55,44 @@
       return {
         email: '',
         loading: false,
-        alert: '',
+        alert: {
+          type: '',
+          msg: '',
+        },
       };
     },
     methods: {
       async handleSubmit() {
-        this.loading = true;
+        try {
+          this.loading = true;
 
-        await sleep(3000);
+          const res = await fetch('/api/auth/forget-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              email: this.email,
+            }),
+          });
 
-        this.loading = false;
+          const json = await res.json();
 
-        this.email = '';
-        this.alert = "If you have an account with us, we'll send you a reset link to your inbox!";
+          if (!res.ok) {
+            this.loading = false;
+            throw json.errors;
+          }
 
-        await sleep(5000);
+          this.loading = false;
 
-        this.alert = '';
+          this.alert.type = 'success';
+          this.alert.msg = `If you have an account with us, well will send a temporary password to your email!`; // prettier-ignore
+
+          this.email = '';
+        } catch (e) {
+          this.alert.type = 'danger';
+          this.alert.msg = e.map((cur) => cur.msg).join(' ');
+        }
       },
     },
   };
