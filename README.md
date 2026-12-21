@@ -1,6 +1,6 @@
 # Gains
 
-[![Node.js CI](https://github.com/wajeht/gains/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/wajeht/gains/actions/workflows/CI.yml)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Open Source Love svg1](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/wajeht/gains)
 

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: node:24.22.1-bookworm@sha256:d862bb5d082c5ae0210ac07e8c0344cb8cf7bef6d78e9b8c50c179da923108ea
+    steps:
+      - name: Check out the exact commit
+        run: |
+          test ! -S /var/run/docker.sock
+          git init -q
+          git remote add origin "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$FORGEJO_TOKEN"; }; f' \
+            fetch --depth=1 origin "$FORGEJO_SHA"
+          git checkout --detach FETCH_HEAD
+      - run: npm install
+      - run: npm test
+      - run: npm run format
+
+  image:
+    needs: check
+    uses: wajeht/docker-cd-deploy-workflow/.forgejo/workflows/image.yml@71b9a8b9d85afa70341e8ae60dc0911cb405979f
+    with:
+      dockerfile: Dockerfile.prod
+      publish: ${{ forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/main' }}
+    secrets:
+      REGISTRY_TOKEN: ${{ forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/main' && secrets.REGISTRY_TOKEN || '' }}
