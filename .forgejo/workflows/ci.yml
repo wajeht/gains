@@ -29,7 +29,6 @@ jobs:
     needs: check
     uses: wajeht/docker-cd-deploy-workflow/.forgejo/workflows/image.yml@f1025237f02ec07a393fdf57b00d43b755d23487
     with:
-      dockerfile: Dockerfile.prod
       publish: ${{ forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/main' }}
     secrets:
       REGISTRY_TOKEN: ${{ forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/main' && secrets.REGISTRY_TOKEN || '' }}
