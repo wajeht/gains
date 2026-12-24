@@ -18,8 +18,8 @@ services:
       target: dev
     stdin_open: true
     ports:
-      - ${PORT}:${PORT}
-      - ${VUE_PORT}:${VUE_PORT}
+      - ${APP_PORT}:${APP_PORT}
+      - ${APP_VUE_PORT}:${APP_VUE_PORT}
     volumes:
       - ./:/usr/src/app
       - /usr/src/app/node_modules
