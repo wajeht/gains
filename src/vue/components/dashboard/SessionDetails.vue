@@ -1485,18 +1485,20 @@ function clearAndDismissDeleteALogModal() {
                             <!-- modify a set button -->
                             <button
                               @click="
-                                ((set.id = s.id),
-                                (set.set_index = idx),
-                                (set.log_index = index),
-                                (set.exercise_id = s.exercise_id),
-                                (set.user_id = s.user_id),
-                                (set.session_id = s.session_id),
-                                (set.reps = s.reps),
-                                (set.weight = s.weight),
-                                (set.rpe = s.rpe),
-                                (set.notes = s.notes),
-                                (set.log_id = log.id),
-                                (set.exercise_name = log.name))
+                                (
+                                  (set.id = s.id),
+                                  (set.set_index = idx),
+                                  (set.log_index = index),
+                                  (set.exercise_id = s.exercise_id),
+                                  (set.user_id = s.user_id),
+                                  (set.session_id = s.session_id),
+                                  (set.reps = s.reps),
+                                  (set.weight = s.weight),
+                                  (set.rpe = s.rpe),
+                                  (set.notes = s.notes),
+                                  (set.log_id = log.id),
+                                  (set.exercise_name = log.name)
+                                )
                               "
                               type="button"
                               class="btn btn-sm p-0 m-0"
@@ -1527,10 +1529,12 @@ function clearAndDismissDeleteALogModal() {
                   <span>
                     <button
                       @click="
-                        ((addASetExerciseId = log.exercise_id),
-                        (addASetExerciseIndex = index),
-                        (addASetLogId = log.id),
-                        (set.exercise_name = log.name))
+                        (
+                          (addASetExerciseId = log.exercise_id),
+                          (addASetExerciseIndex = index),
+                          (addASetLogId = log.id),
+                          (set.exercise_name = log.name)
+                        )
                       "
                       type="button"
                       class="btn btn-sm btn-outline-dark"
@@ -1567,11 +1571,13 @@ function clearAndDismissDeleteALogModal() {
                   <span>
                     <button
                       @click="
-                        ((addASetExerciseId = log.exercise_id),
-                        (addASetExerciseIndex = index),
-                        (addAExerciseNoteLogId = log.id),
-                        (set.exercise_name = log.name),
-                        (set.notes = log.notes))
+                        (
+                          (addASetExerciseId = log.exercise_id),
+                          (addASetExerciseIndex = index),
+                          (addAExerciseNoteLogId = log.id),
+                          (set.exercise_name = log.name),
+                          (set.notes = log.notes)
+                        )
                       "
                       type="button"
                       class="btn btn-sm btn-outline-dark"
@@ -1587,9 +1593,11 @@ function clearAndDismissDeleteALogModal() {
                   <span>
                     <button
                       @click="
-                        ((uploadAVideoLogId = log.id),
-                        (uploadAVideoExerciseName = log.name),
-                        (uploadAVideoLogIndex = index))
+                        (
+                          (uploadAVideoLogId = log.id),
+                          (uploadAVideoExerciseName = log.name),
+                          (uploadAVideoLogIndex = index)
+                        )
                       "
                       type="button"
                       class="btn btn-sm btn-outline-dark"
@@ -1605,9 +1613,11 @@ function clearAndDismissDeleteALogModal() {
                   <span>
                     <button
                       @click="
-                        ((addATagLogId = log.id),
-                        (set.exercise_name = log.name),
-                        (addATagLogIndex = index))
+                        (
+                          (addATagLogId = log.id),
+                          (set.exercise_name = log.name),
+                          (addATagLogIndex = index)
+                        )
                       "
                       type="button"
                       class="btn btn-sm btn-outline-dark"

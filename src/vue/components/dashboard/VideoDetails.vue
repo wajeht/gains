@@ -416,8 +416,10 @@ async function postAComment() {
                   <span
                     v-if="userStore.user.id === comment.user_id"
                     @click="
-                      ((deleteACommentSelectedId = comment.id),
-                      (deleteACommentSelectedIndex = index))
+                      (
+                        (deleteACommentSelectedId = comment.id),
+                        (deleteACommentSelectedIndex = index)
+                      )
                     "
                     role="button"
                     data-bs-toggle="modal"
