@@ -21,9 +21,9 @@ jobs:
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$FORGEJO_TOKEN"; }; f' \
             fetch --depth=1 origin "$FORGEJO_SHA"
           git checkout --detach FETCH_HEAD
-      - run: npm install
+      - run: npm ci
       - run: npm test
-      - run: npm run format
+      - run: npm run format:check
 
   image:
     needs: check

@@ -7,7 +7,7 @@ export default {
   client: 'better-sqlite3',
   useNullAsDefault: true,
   connection: {
-    filename: path.resolve(__dirname, '..', 'db', 'sqlite', 'db.sqlite'),
+    filename: process.env.APP_DB_PATH || path.resolve(__dirname, '..', 'db', 'sqlite', 'db.sqlite'),
   },
   pool: {
     min: 1,
