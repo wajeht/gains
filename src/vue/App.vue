@@ -70,9 +70,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
-@import '@/assets/styles/scss/custom.scss';
-</style>
+<style src="./assets/styles/custom.css"></style>
 
 <style>
 .btn-group-xs > .btn,

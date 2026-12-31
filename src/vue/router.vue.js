@@ -531,7 +531,7 @@ const router = createRouter({
   },
 });
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
   document.title = to.name;
   const userStore = useUserStore();
   const appStore = useAppStore();
@@ -543,7 +543,7 @@ router.beforeEach(async (to, from, next) => {
   //     warn: true,
   // },
   if (to.matched.some((page) => page.meta?.warn)) {
-    return next('/dashboard/error');
+    return '/dashboard/error';
   }
 
   // TODO: refactor this code below!
@@ -565,14 +565,12 @@ router.beforeEach(async (to, from, next) => {
 
       // protect admin routes
       if (to.path.includes('/admin') && userStore.user.role !== 'admin') {
-        return next('/404');
+        return '/404';
       }
-
-      next();
     } else {
       // else go back to login page
       appStore.redirect_url = to.path;
-      next('/dashboard/login');
+      return '/dashboard/login';
     }
   } else {
     if (userStore.isLoggedIn) {
@@ -587,16 +585,14 @@ router.beforeEach(async (to, from, next) => {
 
       // protect admin routes
       if (to.path.includes('/admin') && userStore.user.role !== 'admin') {
-        return next('/404');
+        return '/404';
       }
 
       // if they are already login, redirect to dashboard
       if (to.path.match(/(login)/)?.length) {
-        return next(`/dashboard/profile/${userStore.user.username}`);
+        return `/dashboard/profile/${userStore.user.username}`;
       }
     }
-
-    next();
   }
 });
 

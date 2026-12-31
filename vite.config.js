@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.join(process.cwd(), '.env'), quiet: true });
 
-import { purgeCSSPlugin } from '@fullhuman/postcss-purgecss';
+import purgeCSSPlugin from '@fullhuman/postcss-purgecss';
 
 const isDev = process.env.APP_ENV === 'dev' || process.env.APP_ENV === 'development';
 
@@ -72,17 +72,6 @@ export default defineConfig({
     'process.env.BASE_URL': JSON.stringify('/'),
   },
   css: {
-    preprocessorOptions: {
-      sass: {
-        additionalData: `
-          @import "@/assets/sass/main.scss";
-        `,
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
-      },
-      scss: {
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
-      },
-    },
     postcss: {
       plugins: [
         purgeCSSPlugin({
