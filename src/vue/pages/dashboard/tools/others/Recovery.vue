@@ -5,7 +5,7 @@ import useUserStore from '../../../../store/user.store.js';
 import useAppStore from '../../../../store/app.store.js';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
-import { LineChart, useLineChart } from 'vue-chart-3';
+import LineChart from '../../../../components/dashboard/LineChart.vue';
 import { orderBy } from 'lodash-es';
 import { onMounted, computed, ref, reactive, watch } from 'vue';
 
@@ -255,10 +255,6 @@ const chartData = computed(() => ({
     },
   ],
 }));
-
-const { lineChartProps } = useLineChart({
-  chartData,
-});
 </script>
 
 <template>
@@ -278,7 +274,7 @@ const { lineChartProps } = useLineChart({
           <h5><i class="bi bi-graph-up-arrow"></i> Chart</h5>
           <div class="card" style="height: 100%">
             <div class="card-body">
-              <LineChart :height="Number(237)" v-bind="lineChartProps" />
+              <LineChart :data="chartData" />
             </div>
           </div>
         </div>
