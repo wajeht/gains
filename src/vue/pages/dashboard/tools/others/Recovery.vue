@@ -503,6 +503,16 @@ const chartData = computed(() => ({
               <div class="text-muted text-center fw-light">
                 <small> No relevant data available yet! </small>
               </div>
+              <div class="text-center mt-2">
+                <button
+                  data-bs-toggle="modal"
+                  data-bs-target="#log-a-recovery"
+                  class="btn btn-sm btn-outline-dark"
+                  type="button"
+                >
+                  <i class="bi bi-plus-lg"></i> Add
+                </button>
+              </div>
             </div>
           </div>
         </div>
