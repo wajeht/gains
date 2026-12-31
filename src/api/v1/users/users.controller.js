@@ -2,6 +2,7 @@ import logger from '../../../utils/logger.js';
 import * as UsersQueries from './users.queries.js';
 import { StatusCodes } from '../../../config/status-codes.js';
 import CustomError from '../../api.errors.js';
+import { isAdmin } from '../../api.middlewares.js';
 import { omit } from 'lodash-es';
 import * as JobsServices from '../../../services/job.services.js';
 import db from '../../../db/db.js';
@@ -67,7 +68,7 @@ export async function getUser(req, res) {
 
 export async function patchUser(req, res) {
   const { id } = req.params;
-  const user = await UsersQueries.updateUserById(id, req.body);
+  const user = await UsersQueries.updateUserById(id, req.body, { asAdmin: isAdmin(req.user) });
 
   logger.info(`User id ${id} has updated user details to ${JSON.stringify(req.body)}!`);
 

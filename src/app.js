@@ -15,6 +15,10 @@ const app = express();
 // Requests come through Cloudflare and then Traefik, so the client is two proxies away.
 app.set('trust proxy', 2);
 
+// Google tokens are for the server only, so they never go out in a response.
+const PRIVATE_FIELDS = ['google_access_token', 'google_refresh_token', 'google_token_expires_at'];
+app.set('json replacer', (key, value) => (PRIVATE_FIELDS.includes(key) ? undefined : value));
+
 app.use(
   helmet({
     contentSecurityPolicy: {
