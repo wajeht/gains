@@ -20,7 +20,7 @@ import { Chart, registerables } from 'chart.js';
 import useAppStore from './store/app.store.js';
 
 const app = createApp(App);
-const pinia = createPinia(piniaPluginPersistedstate);
+const pinia = createPinia();
 pinia.use(({ store }) => {
   store.router = markRaw(routes);
 });
