@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>wajeht/renovate-config"]
+  "extends": ["local>wajeht/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Bootstrap 5 does not compile with Sass 2, and Vite 8 only accepts Sass 1",
+      "matchPackageNames": ["sass"],
+      "allowedVersions": "<2"
+    }
+  ]
 }
