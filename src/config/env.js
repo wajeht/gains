@@ -10,7 +10,7 @@ fs.access(path.join(root, '.env'), (err) => {
   }
 });
 
-dotenv.config({ path: path.join(root, '.env') });
+dotenv.config({ path: path.join(root, '.env'), quiet: true });
 
 export const cookie = {
   secret: process.env.APP_COOKIE_SECRET,
