@@ -1,7 +1,7 @@
 <script setup>
 import VideosAndProfileHeader from '../../../components/dashboard/headers/VideosAndProfileHeader.vue';
 
-import { LineChart, useLineChart } from 'vue-chart-3';
+import LineChart from '../../../components/dashboard/LineChart.vue';
 import { onMounted, reactive, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@utils/fetch-with-style.js';
@@ -233,10 +233,6 @@ const chartData = computed(() => ({
     },
   ],
 }));
-
-const { lineChartProps } = useLineChart({
-  chartData,
-});
 // ----------- chart end
 </script>
 
@@ -346,11 +342,7 @@ const { lineChartProps } = useLineChart({
         </h5>
         <div class="card" style="height: 100%">
           <div class="card-body">
-            <LineChart
-              v-if="Object.keys(recentPrs).length"
-              :height="Number(237)"
-              v-bind="lineChartProps"
-            />
+            <LineChart v-if="Object.keys(recentPrs).length" :data="chartData" />
             <div v-else class="text-muted text-center fw-light">
               <small> No relevant data available yet! </small>
             </div>

@@ -2,7 +2,7 @@
 import Backheader from '../../components/dashboard/headers/Backheader.vue';
 import api from '@utils/fetch-with-style.js';
 import dayjs from 'dayjs';
-import { LineChart, useLineChart } from 'vue-chart-3';
+import LineChart from '../../components/dashboard/LineChart.vue';
 import Papa from 'papaparse';
 
 import useUserStore from '../../store/user.store.js';
@@ -112,10 +112,6 @@ const chartData = computed(() => ({
     },
   ],
 }));
-
-const { lineChartProps } = useLineChart({
-  chartData,
-});
 // ----------- chart end
 
 async function getExerciseDetails(currentPage) {
@@ -194,7 +190,7 @@ function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
         <h5><i class="bi bi-graph-up-arrow me-2"></i>e1RM Chart</h5>
         <div class="card" style="height: 100%">
           <div class="card-body">
-            <LineChart :height="Number(237)" v-bind="lineChartProps" />
+            <LineChart :data="chartData" />
           </div>
         </div>
       </div>

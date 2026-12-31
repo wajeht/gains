@@ -3,7 +3,6 @@ import path from 'path';
 import fs from 'fs';
 import { env } from './config/env.js';
 import logger from './utils/logger.js';
-import requestIp from 'request-ip';
 
 export function getHealthCheck(req, res) {
   res.status(200).json({
@@ -49,9 +48,7 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  const ip = requestIp.getClientIp(req);
-
-  logger.error('server error', { error: err.message, ip });
+  logger.error('server error', { error: err.message, ip: req.ip });
 
   res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
     status: 'fail',

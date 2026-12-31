@@ -12,6 +12,9 @@ import CustomError from './api/api.errors.js';
 
 const app = express();
 
+// Requests come through Cloudflare and then Traefik, so the client is two proxies away.
+app.set('trust proxy', 2);
+
 app.use(
   helmet({
     contentSecurityPolicy: {
