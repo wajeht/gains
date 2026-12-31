@@ -20,6 +20,12 @@ export async function getApiKeysOfAUser(req, res) {
 
 export async function postGenerateApiKey(req, res) {
   const user_id = req.body.user_id;
+
+  // A key gives full access to its account, so users can only create their own.
+  if (Number(user_id) !== Number(req.user.user_id)) {
+    throw new CustomError.UnauthorizedError('Unauthorized to create a key for this user');
+  }
+
   const apiKeys = await ApiKeysQueries.getApiKey(user_id);
   const [user] = await UsersQueries.findUserById(user_id);
 

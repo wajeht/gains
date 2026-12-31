@@ -28,6 +28,11 @@ export async function uploadAVideo(req, res) {
   const { log_id } = req.params;
 
   try {
+    // The video goes to this user's YouTube channel, so it has to be their own.
+    if (Number(user_id) !== Number(req.user.user_id)) {
+      throw new CustomError.UnauthorizedError('Unauthorized to upload for this user');
+    }
+
     const title = exercise_name ? `${exercise_name} - Workout` : 'Workout Video';
     const youtubeData = await uploadToYouTube(user_id, video_path, title);
 

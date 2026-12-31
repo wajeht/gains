@@ -1,15 +1,11 @@
 import db from '../../../db/db.js';
-import { pick, omit } from 'lodash-es';
+import { pick } from 'lodash-es';
 import dayjs from 'dayjs';
 
-export function getAllUsers({ search, pagination = { perPage: null, currentPage: null } }) {
-  let s = '';
+const PERSONAL_COLUMNS = ['first_name', 'last_name', 'bio', 'birth_date', 'weight'];
 
-  if (search.length === 0) {
-    s = '';
-  } else {
-    s = search;
-  }
+export function getAllUsers({ search, pagination = { perPage: null, currentPage: null } }) {
+  const term = `%${search}%`;
 
   let query = db
     .select('*', 'u.deleted as deleted')
@@ -17,11 +13,12 @@ export function getAllUsers({ search, pagination = { perPage: null, currentPage:
     .leftJoin('user_details as ud', 'u.id', 'ud.user_id')
     .whereRaw(
       `
-      ud.first_name like '%${s}%'
-      or ud.last_name like '%${s}%'
-      or u.username like '%${s}%'
-      or u.email like '%${s}%'
+      ud.first_name like ?
+      or ud.last_name like ?
+      or u.username like ?
+      or u.email like ?
       `,
+      [term, term, term, term],
     )
     .orderBy('u.id', 'desc')
     .paginate({
@@ -62,7 +59,7 @@ export function findUserByParam(param) {
   return db.select('*').from('users').where(param);
 }
 
-export async function updateUserById(id, body) {
+export async function updateUserById(id, body, { asAdmin = false } = {}) {
   const u = pick(body, ['username', 'email', 'deleted']);
 
   await db
@@ -70,12 +67,19 @@ export async function updateUserById(id, body) {
     .from('users')
     .where({ id });
 
-  const ud = omit(body, ['username', 'email']);
+  const ud = pick(body, [
+    ...PERSONAL_COLUMNS,
+    'profile_picture_url',
+    'verified',
+    'deleted',
+    'created_at',
+    ...(asAdmin ? ['role'] : []),
+  ]);
 
   await db
     .update({ ...ud, updated_at: new Date() })
     .from('user_details')
-    .where({ id });
+    .where({ user_id: id });
 
   return findUserById(id);
 }
@@ -86,7 +90,7 @@ export function deleteUser(id) {
 
 export function updatePersonalInformation(uid, body) {
   return db
-    .update({ ...body })
+    .update(pick(body, PERSONAL_COLUMNS))
     .from('user_details')
     .where({ user_id: uid })
     .returning('*');
@@ -94,7 +98,7 @@ export function updatePersonalInformation(uid, body) {
 
 export function updateAccountInformation(id, body) {
   return db
-    .update({ ...body })
+    .update(pick(body, ['email', 'username']))
     .from('users')
     .where({ id })
     .returning('*');

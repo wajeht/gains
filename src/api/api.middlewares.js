@@ -64,6 +64,16 @@ export const authorizePermissions = (...roles) => {
   };
 };
 
+export const isAdmin = (user) => ['admin', 'api-admin-user'].includes(user.role);
+
+/** Only lets users through to their own account, unless they are an admin. */
+export const authorizeAccountOwner = (param) => {
+  return (req, res, next) => {
+    if (Number(req.params[param]) === Number(req.user.user_id) || isAdmin(req.user)) return next();
+    next(new CustomError.UnauthorizedError('Unauthorized to access this account'));
+  };
+};
+
 export const validator = (schemas) => {
   return async (req, res, next) => {
     try {
