@@ -9,9 +9,9 @@ import { purgeCSSPlugin } from '@fullhuman/postcss-purgecss';
 
 const isDev = process.env.APP_ENV === 'dev' || process.env.APP_ENV === 'development';
 
-const rollupOptions = {};
+const rolldownOptions = {};
 if (isDev) {
-  rollupOptions.output = {
+  rolldownOptions.output = {
     entryFileNames: 'assets/[name].js',
     chunkFileNames: 'assets/[name].js',
     assetFileNames: 'assets/[name][extname]',
@@ -66,7 +66,7 @@ export default defineConfig({
     reportCompressedSize: true,
     chunkSizeWarningLimit: 1600,
     emptyOutDir: false,
-    rollupOptions,
+    rolldownOptions,
   },
   define: {
     'process.env.BASE_URL': JSON.stringify('/'),

@@ -12,8 +12,7 @@ function removeAllModal() {
   });
 }
 
-const useUserStore = defineStore({
-  id: 'user',
+const useUserStore = defineStore('user', {
   state: () => {
     return {
       isLoggedIn: false,
@@ -83,9 +82,8 @@ const useUserStore = defineStore({
     },
   },
   persist: {
-    id: 'user',
     storage: window.localStorage,
-    paths: ['isLoggedIn', 'user'],
+    pick: ['isLoggedIn', 'user'],
   },
 });
 

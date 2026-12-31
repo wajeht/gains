@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 
-const useAppStore = defineStore({
-  id: 'app',
+const useAppStore = defineStore('app', {
   state: () => {
     return {
       loading: false,
@@ -47,9 +46,8 @@ const useAppStore = defineStore({
     },
   },
   persist: {
-    id: 'app',
     storage: window.localStorage,
-    paths: ['numberOfSessionsPerWeek', 'unit', 'appVersion', 'community', 'darkMode'],
+    pick: ['numberOfSessionsPerWeek', 'unit', 'appVersion', 'community', 'darkMode'],
   },
 });
 
