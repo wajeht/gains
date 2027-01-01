@@ -9,8 +9,12 @@ export function dateText(time: number) {
     return (isThisYear ? dayThisYear : day).format(time);
 }
 
+export function timeText(time: number) {
+    return clock.format(time);
+}
+
 export function dateTimeText(time: number) {
-    return `${dateText(time)}, ${clock.format(time)}`;
+    return `${dateText(time)}, ${timeText(time)}`;
 }
 
 /** A calendar day such as 2026-12-31, which has no time zone. */
