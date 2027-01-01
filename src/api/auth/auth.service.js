@@ -5,25 +5,40 @@ export function generateOAuthState() {
   return crypto.randomUUID();
 }
 
-export function getGoogleOAuthURL(state) {
+export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
+
+function getGoogleURL(options) {
   const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
 
-  const options = {
+  const qs = new URLSearchParams({
     redirect_uri: google.redirectUrl,
     client_id: google.clientId,
-    access_type: 'offline',
     response_type: 'code',
-    prompt: 'consent',
+    ...options,
+  });
+  return `${rootUrl}?${qs.toString()}`;
+}
+
+/** Only asks who the user is, as Google warns about apps that ask for more. */
+export function getGoogleOAuthURL(state) {
+  return getGoogleURL({
+    prompt: 'select_account',
     scope: [
       'https://www.googleapis.com/auth/userinfo.profile',
       'https://www.googleapis.com/auth/userinfo.email',
-      'https://www.googleapis.com/auth/youtube.upload',
     ].join(' '),
     state,
-  };
+  });
+}
 
-  const qs = new URLSearchParams(options);
-  return `${rootUrl}?${qs.toString()}`;
+/** Google only returns a refresh token for offline access that the user has just agreed to. */
+export function getYouTubeOAuthURL(state) {
+  return getGoogleURL({
+    access_type: 'offline',
+    prompt: 'consent',
+    scope: YOUTUBE_SCOPE,
+    state,
+  });
 }
 
 export async function getGoogleOAuthToken({ code }) {

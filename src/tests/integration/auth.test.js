@@ -4,6 +4,7 @@ import app from '../../app.js';
 import db from '../../db/db.js';
 import { GOOGLE_USER, mockGoogle, signIn, waitForDefaultExercises } from './helpers.js';
 
+const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
 const CHECK_AUTHENTICATION = '/api/v1/users/check-authentication';
 
 describe('sign-in', () => {
@@ -19,6 +20,10 @@ describe('sign-in', () => {
     expect(url.origin).toBe('https://accounts.google.com');
     expect(url.searchParams.get('client_id')).toBe('test-client-id');
     expect(url.searchParams.get('state')).toBeTruthy();
+    // Google warns users about apps that ask for more than this.
+    expect(url.searchParams.get('scope')).toBe(
+      'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+    );
   });
 
   it('should create a user and sign them in', async () => {
@@ -36,29 +41,78 @@ describe('sign-in', () => {
 
     const [user] = await db('users').where({ email: GOOGLE_USER.email });
     const [details] = await db('user_details').where({ user_id: user.id });
-    expect(details).toMatchObject({
-      google_access_token: 'access-token',
-      google_refresh_token: 'refresh-token',
-    });
+    expect(details).toMatchObject({ google_access_token: null, google_refresh_token: null });
     expect(await waitForDefaultExercises(user.id)).toHaveLength(17);
 
     expect((await agent.get(CHECK_AUTHENTICATION)).status).toBe(200);
   });
 
-  it('should reuse the account and keep the refresh token on the next sign-in', async () => {
+  it('should reuse the account and keep YouTube connected on the next sign-in', async () => {
     mockGoogle();
     await signIn();
     const [user] = await db('users');
     await waitForDefaultExercises(user.id);
+    await db('user_details').update({ google_refresh_token: 'youtube-token' });
 
-    mockGoogle({ tokens: { access_token: 'new-access-token', refresh_token: undefined } });
     const { agent } = await signIn();
 
     expect(await db('users')).toHaveLength(1);
     const [details] = await db('user_details').where({ user_id: user.id });
-    expect(details.google_access_token).toBe('new-access-token');
-    expect(details.google_refresh_token).toBe('refresh-token');
-    expect((await agent.get(CHECK_AUTHENTICATION)).status).toBe(200);
+    expect(details.google_refresh_token).toBe('youtube-token');
+    const check = await agent.get(CHECK_AUTHENTICATION);
+    expect(check.body.data).toEqual([{ youtube_connected: true }]);
+  });
+
+  describe('connecting YouTube', () => {
+    const connect = async (agent, tokens) => {
+      const start = await agent.get('/api/auth/google/youtube');
+      const url = new URL(start.headers.location);
+      mockGoogle({ tokens });
+      const response = await agent
+        .get('/api/auth/google/redirect')
+        .query({ code: 'code', state: url.searchParams.get('state') });
+      return { url, response };
+    };
+
+    it('should save the access for the signed-in user', async () => {
+      mockGoogle();
+      const { agent } = await signIn();
+      await waitForDefaultExercises((await db('users').first()).id);
+      expect((await agent.get(CHECK_AUTHENTICATION)).body.data).toEqual([
+        { youtube_connected: false },
+      ]);
+
+      const { url, response } = await connect(agent, { scope: YOUTUBE_SCOPE });
+
+      expect(url.searchParams.get('scope')).toBe(YOUTUBE_SCOPE);
+      expect(url.searchParams.get('access_type')).toBe('offline');
+      expect(response.headers.location).toBe('/oauth/callback?youtube=connected');
+      expect(await db('users')).toHaveLength(1);
+      expect(await db('user_details').first()).toMatchObject({
+        google_access_token: 'access-token',
+        google_refresh_token: 'refresh-token',
+      });
+      expect((await agent.get(CHECK_AUTHENTICATION)).body.data).toEqual([
+        { youtube_connected: true },
+      ]);
+    });
+
+    it('should not save anything when the user leaves YouTube unticked', async () => {
+      mockGoogle();
+      const { agent } = await signIn();
+      await waitForDefaultExercises((await db('users').first()).id);
+
+      const { response } = await connect(agent, { scope: 'openid' });
+
+      expect(response.headers.location).toBe('/oauth/callback?youtube=failed');
+      expect((await db('user_details').first()).google_refresh_token).toBeNull();
+    });
+
+    it('should ask signed-out users to sign in', async () => {
+      const response = await request(app).get('/api/auth/google/youtube');
+
+      expect(response.headers.location).toBe('/dashboard/login');
+    });
   });
 
   it('should make the configured email an admin', async () => {

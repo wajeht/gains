@@ -21,11 +21,13 @@ function visibleTo(viewer) {
 }
 
 export async function getCheckAuthentication(req, res) {
+  const details = await db('user_details').where({ user_id: req.user.user_id }).first();
+
   res.status(StatusCodes.OK).json({
     status: 'success',
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
-    data: [],
+    data: [{ youtube_connected: Boolean(details?.google_refresh_token) }],
   });
 }
 

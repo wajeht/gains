@@ -874,6 +874,11 @@ function previewVideoUpload() {
   });
 }
 
+function connectYouTube() {
+  appStore.redirect_url = route.fullPath;
+  window.location.href = '/api/auth/google/youtube';
+}
+
 async function uploadAVideo() {
   try {
     if (video.value.files.length === 0) {
@@ -926,6 +931,8 @@ async function uploadAVideo() {
   } catch (e) {
     uploadAVideoLoading.value = false;
     clearDataAndDismissUploadAVideoModal();
+    // the user may have taken the access to YouTube away
+    userStore.checkAuthentication();
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -2794,8 +2801,16 @@ function clearAndDismissDeleteALogModal() {
           ></button>
         </div>
 
+        <!-- connect youtube first -->
+        <div v-if="userStore.youtubeConnected === false" class="modal-body text-center">
+          <p>Videos are uploaded to your own YouTube channel as unlisted videos.</p>
+          <button type="button" class="btn btn-dark" @click="connectYouTube()">
+            <i class="bi bi-youtube"></i> Connect YouTube
+          </button>
+        </div>
+
         <!-- body -->
-        <div class="modal-body text-center" v-auto-animate>
+        <div v-else class="modal-body text-center" v-auto-animate>
           <div class="video-wrapper mb-3" v-if="videoPreviewFileExist">
             <video
               id="video-preview"
@@ -2847,7 +2862,10 @@ function clearAndDismissDeleteALogModal() {
         </div>
 
         <!-- footer -->
-        <div class="modal-footer d-flex justify-content-between align-content-center">
+        <div
+          v-if="userStore.youtubeConnected !== false"
+          class="modal-footer d-flex justify-content-between align-content-center"
+        >
           <!-- details -->
           <small>
             <span v-if="videoFileSize">

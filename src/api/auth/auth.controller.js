@@ -8,30 +8,55 @@ import crypto from 'crypto';
 import * as authService from './auth.service.js';
 import generateDefaultExercises from '../../utils/generate-default-exercises.js';
 
-export function getGoogleOAuth(req, res) {
-  const state = authService.generateOAuthState();
-  req.session = req.session || {};
-  req.session.oauthState = state;
+const OAUTH_COOKIE = {
+  httpOnly: true,
+  secure: env === 'production',
+  maxAge: 10 * 60 * 1000, // 10 minutes
+  signed: true,
+};
 
-  res.cookie('oauth_state', state, {
-    httpOnly: true,
-    secure: env === 'production',
-    maxAge: 10 * 60 * 1000, // 10 minutes
-    signed: true,
-  });
+function setOAuthCookies(req, res) {
+  const state = authService.generateOAuthState();
+  res.cookie('oauth_state', state, OAUTH_COOKIE);
 
   const origin = req.get('Referer') || req.get('Origin') || '';
-  if (origin) {
-    res.cookie('oauth_origin', origin, {
-      httpOnly: true,
-      secure: env === 'production',
-      maxAge: 10 * 60 * 1000,
-      signed: true,
-    });
+  if (origin) res.cookie('oauth_origin', origin, OAUTH_COOKIE);
+
+  return state;
+}
+
+export function getGoogleOAuth(req, res) {
+  const state = setOAuthCookies(req, res);
+  res.clearCookie('oauth_youtube_user');
+  res.redirect(authService.getGoogleOAuthURL(state));
+}
+
+/** Asks the signed-in user to let Gains upload to their YouTube channel. */
+export function getYouTubeOAuth(req, res) {
+  const state = setOAuthCookies(req, res);
+  res.cookie('oauth_youtube_user', req.user.user_id, OAUTH_COOKIE);
+  res.redirect(authService.getYouTubeOAuthURL(state));
+}
+
+async function connectYouTube(user_id, code) {
+  const { access_token, refresh_token, expires_in, scope } = await authService.getGoogleOAuthToken({
+    code,
+  });
+
+  // Users can leave the box for YouTube unticked.
+  if (!refresh_token || !scope?.split(' ').includes(authService.YOUTUBE_SCOPE)) {
+    throw new Error('YouTube access was not granted');
   }
 
-  const url = authService.getGoogleOAuthURL(state);
-  res.redirect(url);
+  await db('user_details')
+    .update({
+      google_access_token: access_token,
+      google_refresh_token: refresh_token,
+      google_token_expires_at: new Date(Date.now() + expires_in * 1000),
+    })
+    .where({ user_id });
+
+  logger.info(`User id ${user_id} has connected YouTube!`);
 }
 
 export async function getGoogleOAuthRedirect(req, res) {
@@ -61,13 +86,23 @@ export async function getGoogleOAuthRedirect(req, res) {
 
   res.clearCookie('oauth_state');
 
+  const youtubeUser = req.signedCookies.oauth_youtube_user;
+  if (youtubeUser) {
+    res.clearCookie('oauth_youtube_user');
+    res.clearCookie('oauth_origin');
+    try {
+      await connectYouTube(youtubeUser, code);
+      return res.redirect(getRedirectUrl('/oauth/callback?youtube=connected'));
+    } catch (error) {
+      logger.error('connecting youtube failed', { error: error.message });
+      return res.redirect(getRedirectUrl('/oauth/callback?youtube=failed'));
+    }
+  }
+
   try {
-    const tokens = await authService.getGoogleOAuthToken({ code });
-    const { id_token, access_token, refresh_token, expires_in } = tokens;
+    const { id_token, access_token } = await authService.getGoogleOAuthToken({ code });
 
     const googleUser = await authService.getGoogleUser({ id_token, access_token });
-
-    const tokenExpiresAt = expires_in ? new Date(Date.now() + expires_in * 1000) : null;
 
     if (!googleUser.verified_email) {
       logger.warn(`Unverified Google email attempted login: ${googleUser.email}`);
@@ -104,9 +139,6 @@ export async function getGoogleOAuthRedirect(req, res) {
         role: isAdmin ? 'admin' : 'user',
         verified: true,
         verified_at: new Date(),
-        google_access_token: access_token,
-        google_refresh_token: refresh_token || null,
-        google_token_expires_at: tokenExpiresAt,
       });
 
       if (isAdmin) {
@@ -118,23 +150,15 @@ export async function getGoogleOAuthRedirect(req, res) {
       generateDefaultExercises(user.id);
       logger.info(`Generated default exercises for User id ${user.id}!`);
     } else {
-      const updateData = {
-        google_access_token: access_token,
-        google_token_expires_at: tokenExpiresAt,
-      };
-      if (refresh_token) {
-        updateData.google_refresh_token = refresh_token;
-      }
       if (isAdmin) {
         // The admin from the environment can't be locked out.
         await db('users').update({ deleted: false }).where({ id: user.id });
         const [userDetails] = await db('user_details').where({ user_id: user.id });
         if (userDetails && userDetails.role !== 'admin') {
-          updateData.role = 'admin';
+          await db('user_details').update({ role: 'admin' }).where({ user_id: user.id });
           logger.info(`Admin privileges granted to existing user: ${user.email}`);
         }
       }
-      await db('user_details').update(updateData).where({ user_id: user.id });
       logger.info(`User logged in via Google OAuth: ${user.email} (ID: ${user.id})`);
     }
 

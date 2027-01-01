@@ -10,7 +10,7 @@ import * as UsersValidation from './users.validation.js';
 import express from 'express';
 const users = express.Router();
 
-users.get('/check-authentication', UsersController.getCheckAuthentication);
+users.get('/check-authentication', catchAsyncErrors(UsersController.getCheckAuthentication));
 
 users.get(
   '/check-following',

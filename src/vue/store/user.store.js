@@ -16,6 +16,7 @@ const useUserStore = defineStore('user', {
   state: () => {
     return {
       isLoggedIn: false,
+      youtubeConnected: null, // null until the server has answered
       user: {
         role: null,
         id: null,
@@ -42,8 +43,10 @@ const useUserStore = defineStore('user', {
           removeAllModal();
           appStore.loading = false;
           this.redirectToLogin();
+        } else if (res.ok) {
+          const { data } = await res.json();
+          this.youtubeConnected = data[0].youtube_connected;
         }
-        return res;
       } catch (e) {
         this.isLoggedIn = false;
         this.clearUserInfo();
