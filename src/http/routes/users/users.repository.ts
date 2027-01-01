@@ -6,6 +6,15 @@ import { starterExercises } from '../exercises/starter.ts';
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 
+/** What everyone may see of a user. */
+export const publicColumns = {
+    id: true,
+    username: true,
+    firstName: true,
+    lastName: true,
+    pictureUrl: true,
+} as const;
+
 export function createUsersRepository(db: Database) {
     return {
         get: (id: number) => db.select().from(users).where(eq(users.id, id)).get(),

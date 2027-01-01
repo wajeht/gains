@@ -7,6 +7,9 @@ import { createBlocksRoutes } from './blocks/index.ts';
 import { createCategoriesRoutes } from './categories/index.ts';
 import { createExercisesRoutes } from './exercises/index.ts';
 import { createHealthRoutes } from './health/index.ts';
+import { createLogsRoutes } from './logs/index.ts';
+import { createSessionsRoutes } from './sessions/index.ts';
+import { createSetsRoutes } from './sets/index.ts';
 import { apiErrorHandler, rejectApiKeys, requestLogger, requireUser } from './middleware.ts';
 
 export function createApi(context: AppContext) {
@@ -20,6 +23,9 @@ export function createApi(context: AppContext) {
         .route('/blocks', createBlocksRoutes(context))
         .route('/categories', createCategoriesRoutes(context))
         .route('/exercises', createExercisesRoutes(context))
+        .route('/sessions', createSessionsRoutes(context))
+        .route('/logs', createLogsRoutes(context))
+        .route('/sets', createSetsRoutes(context))
         .use('/api-keys/*', rejectApiKeys)
         .route('/api-keys', createApiKeysRoutes(context));
 }

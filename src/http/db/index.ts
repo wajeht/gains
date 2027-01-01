@@ -3,6 +3,7 @@ import { dirname, join } from 'path';
 import { Database as Client } from 'bun:sqlite';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
+import * as relations from './relations.ts';
 import * as schema from './schema.ts';
 
 export function openDatabase(file: string) {
@@ -12,7 +13,7 @@ export function openDatabase(file: string) {
         client.run('PRAGMA busy_timeout = 5000');
         client.run('PRAGMA foreign_keys = ON');
         client.run('PRAGMA journal_mode = WAL');
-        const db = drizzle(client, { schema });
+        const db = drizzle(client, { schema: { ...schema, ...relations } });
         migrate(db, { migrationsFolder: join(import.meta.dirname, 'migrations') });
         return db;
     } catch (error) {
