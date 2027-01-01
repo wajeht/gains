@@ -11,6 +11,9 @@ import { createBlocksRepository, createBlocksService } from './routes/blocks/ind
 import { createCategoriesRepository, createCategoriesService } from './routes/categories/index.ts';
 import { createExercisesRepository, createExercisesService } from './routes/exercises/index.ts';
 import { createHealthRepository, createHealthService } from './routes/health/index.ts';
+import { createLogsRepository, createLogsService } from './routes/logs/index.ts';
+import { createSessionsRepository, createSessionsService } from './routes/sessions/index.ts';
+import { createSetsRepository, createSetsService } from './routes/sets/index.ts';
 import { createUsersRepository } from './routes/users/index.ts';
 import { createKeyCipher, loadServerSecret } from './secret.ts';
 
@@ -34,6 +37,9 @@ export function createContext({
         const cipher = createKeyCipher(loadServerSecret(databaseFile));
         const users = createUsersRepository(db);
         const categories = createCategoriesRepository(db);
+        const blocks = createBlocksRepository(db);
+        const sessions = createSessionsRepository(db);
+        const logs = createLogsRepository(db);
         return {
             logger,
             secureCookies,
@@ -49,12 +55,15 @@ export function createContext({
                 repository: createAccessCodesRepository(db),
             }),
             apiKeys: createApiKeysService({ repository: createApiKeysRepository(db) }),
-            blocks: createBlocksService({ repository: createBlocksRepository(db) }),
+            blocks: createBlocksService({ repository: blocks }),
             categories: createCategoriesService({ repository: categories }),
             exercises: createExercisesService({
                 repository: createExercisesRepository(db),
                 categories,
             }),
+            sessions: createSessionsService({ repository: sessions, blocks }),
+            logs: createLogsService({ repository: logs, sessions }),
+            sets: createSetsService({ repository: createSetsRepository(db), logs }),
             close: () => db.$client.close(),
         };
     } catch (error) {
