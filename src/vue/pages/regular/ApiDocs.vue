@@ -48,6 +48,18 @@ const groups = [
     ],
   },
   {
+    name: 'Reports, search and access codes',
+    endpoints: [
+      ['GET', '/reports/average-intensity/{user_id}', 'Get the intensity of your recent sets'],
+      ['GET', '/reports/maxes-over-time/{user_id}', 'List the lifts that recently improved'],
+      ['GET', '/reports/high-rpe/{user_id}', 'List your recent sets with RPE 8 or higher'],
+      ['GET', '/search?q={text}', 'Search your exercises, sessions, blocks and all users'],
+      ['GET', '/access-codes', 'List your access codes'],
+      ['POST', '/access-codes', 'Add an access code'],
+      ['DELETE', '/access-codes/{id}', 'Delete an access code'],
+    ],
+  },
+  {
     name: 'Users',
     endpoints: [
       ['GET', '/users?search={text}', 'Find users'],

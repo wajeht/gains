@@ -42,6 +42,35 @@ export function calculateE1RM(weight, rpe, reps) {
   }
 }
 
+/** The weight for the given reps and RPE; the reverse of `calculateE1RM`. */
+export function calculateWeight(e1RM, rpe, reps) {
+  return e1RM / (1 + (10 - ((rpe || 10) + 1) + reps) * 0.03);
+}
+
+export function roundToStep(weight, step) {
+  return Math.round(weight / step) * step;
+}
+
+/** The plates for one side of the bar, heaviest first, and the weight that can't be loaded. */
+export function calculatePlates(weight, bar, available) {
+  let left = (weight - bar) / 2;
+  const plates = [];
+
+  for (const plate of [...available].sort((a, b) => b - a)) {
+    while (left >= plate) {
+      plates.push(plate);
+      left -= plate;
+    }
+  }
+
+  return { plates, remaining: left * 2 };
+}
+
+/** Opener, second and third attempt for the lift someone wants to finish with. */
+export function calculateAttempts(goal, step) {
+  return [0.91, 0.96, 1].map((percent) => roundToStep(goal * percent, step));
+}
+
 /** Totals per exercise, the one with the most volume first. */
 export function summarizeSets(sets) {
   const exercises = new Map();

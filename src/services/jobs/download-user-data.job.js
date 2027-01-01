@@ -17,6 +17,7 @@ import * as BlocksQueries from '../../api/v1/blocks/blocks.queries.js';
 import * as VariablesQUeries from '../../api/v1/variables/variables.queries.js';
 import * as SetsQueries from '../../api/v1/sets/sets.queries.js';
 import * as LogsQueries from '../../api/v1/logs/logs.queries.js';
+import * as AccessCodesQueries from '../../api/v1/access-codes/access-codes.queries.js';
 import EmailService from '../email.service.js';
 
 const writeFile = util.promisify(fs.writeFile);
@@ -109,6 +110,10 @@ async function generateCSVFiles(user_id) {
     // user's logs
     const userLogs = await LogsQueries.getAllLogsByUserId(user_id);
     result.filePaths.push(await writeToFile(user_id, 'logs', userLogs));
+
+    // user's access codes
+    const userAccessCodes = await AccessCodesQueries.getAccessCodesByUserId(user_id);
+    result.filePaths.push(await writeToFile(user_id, 'access-codes', userAccessCodes));
 
     Logger.info(`Generating CSV process done!`);
     return result;

@@ -68,6 +68,8 @@ import PlateCalculator from './pages/dashboard/tools/calculators/PlateCalculator
 import BodyweightTracker from './pages/dashboard/tools/others/BodyweightTracker.vue';
 import CaloriesTracker from './pages/dashboard/tools/others/CaloriesTracker.vue';
 import Recovery from './pages/dashboard/tools/others/Recovery.vue';
+import SearchResults from './pages/dashboard/SearchResults.vue';
+import Report from './pages/dashboard/tools/reports/Report.vue';
 import AccessCodes from './pages/dashboard/tools/others/AccessCodes.vue';
 import useAppStore from './store/app.store.js';
 
@@ -353,6 +355,27 @@ const routes = [
     path: '/dashboard/tools/others/recovery',
     name: 'Recovery',
     component: Recovery,
+    meta: {
+      layout: 'SingleDashboardLayout',
+      requiredAuth: true,
+    },
+  },
+  // search
+  {
+    path: '/dashboard/search',
+    name: 'SearchResults',
+    component: SearchResults,
+    meta: {
+      layout: 'DashboardLayout',
+      requiredAuth: true,
+    },
+  },
+  // reports
+  {
+    path: '/dashboard/tools/reports/:report(average-intensity|maxes-over-time|high-rpe)',
+    name: 'Report',
+    component: Report,
+    props: true,
     meta: {
       layout: 'SingleDashboardLayout',
       requiredAuth: true,

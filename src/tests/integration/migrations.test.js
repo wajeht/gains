@@ -4,6 +4,7 @@ import db from '../../db/db.js';
 import knexConfig from '../../config/knexfile.js';
 
 const TABLES = [
+  'access_codes',
   'activities',
   'api_keys',
   'blocks',
