@@ -53,7 +53,7 @@ test('pages get the app, and only hashed assets are cached', async () => {
     const app = createApp(context, directory);
     const open = (path: string) => app.request(path, { headers: { Accept: 'text/html' } });
 
-    for (const path of ['/', '/sessions/1']) {
+    for (const path of ['/', '/sessions/1', '/people/ana.lift']) {
         const response = await open(path);
         expect(await response.text()).toContain('Gains');
         expect(response.headers.get('cache-control')).toBe('no-cache');

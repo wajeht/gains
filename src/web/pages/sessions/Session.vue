@@ -14,9 +14,10 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useConfirm } from '@/composables/useConfirm.ts';
 import { useSave } from '@/composables/useSave.ts';
-import { dateTimeText, durationText, numberText } from '@/format.ts';
+import { dateTimeText, durationText, numberText, personName } from '@/format.ts';
 import type { Session } from '@/types.ts';
 import AddExercises from './AddExercises.vue';
+import Comments from './Comments.vue';
 import FinishDialog from './FinishDialog.vue';
 import LogCard from './LogCard.vue';
 import SessionDialog from './SessionDialog.vue';
@@ -68,7 +69,11 @@ async function removeSession() {
     <QueryState v-slot="{ data }" :query="session">
         <PageHeader
             :title="data.name"
-            :back="data.isOwner ? { label: 'Sessions', to: '/sessions' } : undefined"
+            :back="
+                data.isOwner
+                    ? { label: 'Sessions', to: '/sessions' }
+                    : { label: personName(data.user), to: '/people/' + data.user.username }
+            "
         >
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {{ dateTimeText(data.startedAt) }} ·
@@ -118,6 +123,7 @@ async function removeSession() {
                 ><Plus />Add exercises</Button
             >
         </div>
+        <Comments :session-id="id" :is-owner="data.isOwner" />
         <template v-if="data.isOwner">
             <SessionDialog v-model:open="editing" :session="data" />
             <FinishDialog v-model:open="finishing" :session="data" />
