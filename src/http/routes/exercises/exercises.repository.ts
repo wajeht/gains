@@ -37,7 +37,23 @@ export function createExercisesRepository(db: Database) {
                 .innerJoin(categories, eq(categories.id, exercises.categoryId))
                 .where(own(userId, id))
                 .get(),
-        /** Every set of an exercise, the newest first. */
+        /** Every set of an exercise in the order it was done. */
+        sets: (id: number) =>
+            db
+                .select({
+                    sessionId: sessions.id,
+                    startedAt: sessions.startedAt,
+                    reps: sets.reps,
+                    weight: sets.weight,
+                    rpe: sets.rpe,
+                })
+                .from(sets)
+                .innerJoin(logs, eq(logs.id, sets.logId))
+                .innerJoin(sessions, eq(sessions.id, logs.sessionId))
+                .where(eq(logs.exerciseId, id))
+                .orderBy(asc(sessions.startedAt), asc(sessions.id))
+                .all(),
+        /** A page of the sets, the newest first. */
         history(exerciseId: number, page: number) {
             const rows = db
                 .select({

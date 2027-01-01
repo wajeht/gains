@@ -77,3 +77,28 @@ export function liftTotals(sets: readonly NamedSet[]) {
     }
     return Array.from(lifts.values()).sort((a, b) => b.volume - a.volume);
 }
+
+interface SessionSet extends Lift {
+    readonly sessionId: number;
+    readonly startedAt: number;
+}
+
+export interface SessionTotals {
+    sessionId: number;
+    startedAt: number;
+    max: number;
+    volume: number;
+}
+
+/** The best set and the volume of each session, in the order of the sets. */
+export function sessionTotals(sets: readonly SessionSet[]) {
+    const totals = new Map<number, SessionTotals>();
+    for (const set of sets) {
+        const { sessionId, startedAt, reps, weight } = set;
+        const total = totals.get(sessionId) ?? { sessionId, startedAt, max: 0, volume: 0 };
+        total.max = Math.max(total.max, oneRepMax(set));
+        total.volume += reps * weight;
+        totals.set(sessionId, total);
+    }
+    return Array.from(totals.values());
+}

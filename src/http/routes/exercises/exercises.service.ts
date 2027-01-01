@@ -1,5 +1,5 @@
 import type { Exercise } from '../../../contracts/library.ts';
-import { oneRepMax } from '../../../contracts/strength.ts';
+import { oneRepMax, sessionTotals } from '../../../contracts/strength.ts';
 import { rejectConflict, rejectMissing } from '../../errors.ts';
 import type { CategoriesRepository } from '../categories/categories.repository.ts';
 import type { ExercisesRepository } from './exercises.repository.ts';
@@ -21,7 +21,8 @@ export function createExercisesService({
     return {
         list: repository.list,
         get(userId: number, id: number) {
-            return repository.get(userId, id) ?? rejectMissing('exercise');
+            const exercise = repository.get(userId, id) ?? rejectMissing('exercise');
+            return { ...exercise, progress: sessionTotals(repository.sets(id)) };
         },
         history(userId: number, id: number, page: number) {
             if (!repository.get(userId, id)) rejectMissing('exercise');

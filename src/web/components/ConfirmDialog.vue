@@ -2,7 +2,6 @@
 import { inject, ref, watch } from 'vue';
 import {
     AlertDialog,
-    AlertDialogAction,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -10,6 +9,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { confirmKey } from '@/composables/useConfirm.ts';
 
 const confirm = inject(confirmKey);
@@ -31,9 +31,9 @@ watch(
             </AlertDialogHeader>
             <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" @click="confirm?.answer(true)">{{
+                <Button variant="destructive" @click="confirm?.answer(true)">{{
                     shown?.action
-                }}</AlertDialogAction>
+                }}</Button>
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>

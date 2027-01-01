@@ -17,14 +17,7 @@ export const router = createRouter({
         return to.path === from.path ? false : { top: 0 };
     },
     routes: [
-        {
-            path: '/',
-            component: AppLayout,
-            meta: { signedIn: true },
-            children: [
-                { path: 'settings', component: () => import('./pages/settings/Settings.vue') },
-            ],
-        },
+        // First, as both layouts start at / and the home page is public.
         {
             path: '/',
             component: PublicLayout,
@@ -37,11 +30,34 @@ export const router = createRouter({
                 },
             ],
         },
+        {
+            path: '/',
+            component: AppLayout,
+            meta: { signedIn: true },
+            children: [
+                { path: 'sessions', component: () => import('./pages/sessions/Sessions.vue') },
+                { path: 'blocks', component: () => import('./pages/blocks/Blocks.vue') },
+                {
+                    path: 'blocks/:id(\\d+)',
+                    props: true,
+                    component: () => import('./pages/blocks/Block.vue'),
+                },
+                { path: 'exercises', component: () => import('./pages/exercises/Exercises.vue') },
+                {
+                    path: 'exercises/:id(\\d+)',
+                    props: true,
+                    component: () => import('./pages/exercises/Exercise.vue'),
+                },
+                { path: 'settings', component: () => import('./pages/settings/Settings.vue') },
+            ],
+        },
     ],
 });
 
 router.beforeEach(async (to) => {
-    if (!to.meta.signedIn) return;
+    const isHome = to.path === '/';
+    if (!to.meta.signedIn && !isHome) return;
     const account = await queryClient.ensureQueryData(accountQuery);
+    if (isHome) return account ? '/sessions' : undefined;
     if (!account) return { path: '/login', query: { next: to.fullPath } };
 });

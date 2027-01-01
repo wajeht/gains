@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
-import type { Context } from 'hono';
 import type { z } from 'zod';
+import { rejectInvalid } from '../errors.ts';
 
 interface Result {
     readonly success: boolean;
@@ -8,18 +8,18 @@ interface Result {
 }
 
 /** Says which field to look at, as zod's own messages are for developers. */
-function rejectInvalid({ success, error }: Result, c: Context) {
+function checkInput({ success, error }: Result) {
     if (success) return;
     const issue = error?.issues[0];
     const field = issue?.path.join('.');
     const message = field ? `Check the ${field}.` : 'Invalid request.';
-    return c.json({ error: issue?.code === 'custom' ? issue.message : message }, 400);
+    rejectInvalid(issue?.code === 'custom' ? issue.message : message);
 }
 
 export function jsonBody<T extends z.ZodType>(schema: T) {
-    return zValidator('json', schema, rejectInvalid);
+    return zValidator('json', schema, checkInput);
 }
 
 export function queryInput<T extends z.ZodType>(schema: T) {
-    return zValidator('query', schema, rejectInvalid);
+    return zValidator('query', schema, checkInput);
 }

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { setupApp } from '../../../test/helpers/app.ts';
+import { day, logSession } from '../../../test/helpers/training.ts';
 
 test('a new account starts with exercises in categories', async () => {
     const ana = await setupApp().signIn();
@@ -25,6 +26,7 @@ test('exercises can be added, moved, renamed and deleted', async () => {
         name: 'Pendlay row',
         categoryId: category.id,
         category: 'Back',
+        progress: [],
     });
     expect(await ana.get(`exercises/${id}/history`)).toEqual({ rows: [], total: 0, pages: 1 });
 
@@ -68,4 +70,22 @@ test('people only reach their own categories and exercises', async () => {
     expect(await ben.status('categories/' + category.id, 'DELETE')).toBe(404);
     expect((await ana.get('exercises')).length).toBe(17);
     expect((await ben.get('exercises')).length).toBe(17);
+});
+
+test('shows how an exercise progressed from session to session', async () => {
+    const ana = await setupApp().signIn();
+    const startedAt = Date.UTC(2026, 0, 5, 10);
+    const later = await logSession(ana, { startedAt: startedAt + day, sets: [[1, 110, 10]] });
+    const first = await logSession(ana, {
+        startedAt,
+        sets: [
+            [5, 90, 10],
+            [1, 100, 10],
+        ],
+    });
+    const exercise = (await ana.get('sessions/' + first.id)).logs[0].exercise;
+    expect((await ana.get('exercises/' + exercise.id)).progress).toEqual([
+        { sessionId: first.id, startedAt, max: 101, volume: 550 },
+        { sessionId: later.id, startedAt: startedAt + day, max: 110, volume: 110 },
+    ]);
 });
