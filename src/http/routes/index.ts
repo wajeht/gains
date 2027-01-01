@@ -10,6 +10,7 @@ import { createHealthRoutes } from './health/index.ts';
 import { createLogsRoutes } from './logs/index.ts';
 import { createSessionsRoutes } from './sessions/index.ts';
 import { createSetsRoutes } from './sets/index.ts';
+import { createUploadRoutes, createVideosRoutes } from './videos/index.ts';
 import { apiErrorHandler, rejectApiKeys, requestLogger, requireUser } from './middleware.ts';
 
 export function createApi(context: AppContext) {
@@ -25,7 +26,9 @@ export function createApi(context: AppContext) {
         .route('/exercises', createExercisesRoutes(context))
         .route('/sessions', createSessionsRoutes(context))
         .route('/logs', createLogsRoutes(context))
+        .route('/logs', createUploadRoutes(context))
         .route('/sets', createSetsRoutes(context))
+        .route('/videos', createVideosRoutes(context))
         .use('/api-keys/*', rejectApiKeys)
         .route('/api-keys', createApiKeysRoutes(context));
 }

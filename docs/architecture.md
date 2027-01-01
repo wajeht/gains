@@ -21,6 +21,21 @@ its owner can, apart from managing keys and the account.
 
 `ADMIN_EMAIL` becomes an admin on their next sign-in.
 
+## Training
+
+```text
+blocks --> sessions --> logs --> sets, tags, videos
+              |           |
+              |           +--> exercises --> categories
+              +--> check_ins, comments
+```
+
+A log is one exercise within a session. Logs start private, so others only see
+what the user shares. Unfinished sessions and check-ins are never shared.
+
+The server passes a video on to YouTube while the browser is still sending it.
+Nothing is written to disk, and Gains only keeps the ID.
+
 ## Where the code lives
 
 | Area | Start here                                                                                                   |

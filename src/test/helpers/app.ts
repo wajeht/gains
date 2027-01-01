@@ -19,6 +19,8 @@ export function createFakeGoogle() {
         youtubeUrl: (state: string) => 'https://google.test/youtube?state=' + state,
         readProfile: vi.fn(async () => profile),
         readYouTubeToken: vi.fn(async (): Promise<string | undefined> => 'refresh-token'),
+        createAccessToken: vi.fn(async (): Promise<string | undefined> => 'access-token'),
+        uploadVideo: vi.fn<Google['uploadVideo']>(async () => crypto.randomUUID()),
     } satisfies Google & { profile: GoogleProfile };
 }
 
@@ -27,22 +29,24 @@ export type TestClient = ReturnType<typeof createClient>;
 /** A browser that keeps its cookies. */
 function createClient(app: ReturnType<typeof createApp>) {
     const cookies = new Map<string, string>();
-    async function request(path: string, method = 'GET', body?: unknown) {
-        const headers = new Headers({
-            Cookie: Array.from(cookies, ([name, value]) => `${name}=${value}`).join('; '),
-        });
-        if (body !== undefined) headers.set('Content-Type', 'application/json');
-        const response = await app.request('/api/' + path, {
-            method,
-            headers,
-            body: JSON.stringify(body),
-        });
+    async function open(path: string, init: RequestInit) {
+        const headers = new Headers(init.headers);
+        headers.set(
+            'Cookie',
+            Array.from(cookies, ([name, value]) => `${name}=${value}`).join('; '),
+        );
+        const response = await app.request('/api/' + path, { ...init, headers });
         for (const cookie of response.headers.getSetCookie()) {
             const [name = '', value = ''] = (cookie.split(';')[0] ?? '').split('=');
             if (value) cookies.set(name, value);
             else cookies.delete(name);
         }
         return response;
+    }
+    function request(path: string, method = 'GET', body?: unknown) {
+        if (body === undefined) return open(path, { method });
+        const headers = { 'Content-Type': 'application/json' };
+        return open(path, { method, headers, body: JSON.stringify(body) });
     }
     async function send(path: string, method?: string, body?: unknown) {
         const response = await request(path, method, body);
@@ -51,6 +55,12 @@ function createClient(app: ReturnType<typeof createApp>) {
     }
     return {
         request,
+        upload: (path: string, body: Blob, size = body.size) =>
+            open(path, {
+                method: 'POST',
+                headers: { 'Content-Type': body.type, 'Content-Length': String(size) },
+                body: body.stream(),
+            }),
         /** Requests that have to work. */
         get: (path: string) => send(path),
         post: (path: string, body: unknown) => send(path, 'POST', body),

@@ -1,3 +1,4 @@
+import { videoLimit } from '../contracts/videos.ts';
 import { createApp } from './app.ts';
 import type { AppContext } from './context.ts';
 import type { Logger } from './logger.ts';
@@ -15,7 +16,13 @@ export function createHttpServer({ context, logger, hostname, port, clientDirect
     let server: ReturnType<typeof Bun.serve> | undefined;
     return {
         start() {
-            server = Bun.serve({ fetch: app.fetch, hostname, port, idleTimeout: 120 });
+            server = Bun.serve({
+                fetch: app.fetch,
+                hostname,
+                port,
+                maxRequestBodySize: videoLimit,
+                idleTimeout: 120,
+            });
             logger.info('server.listening', { address: server.hostname, port: server.port });
             return server;
         },
