@@ -1,6 +1,6 @@
 import { and, eq, gt, lte } from 'drizzle-orm';
 import type { Database } from '../../db/index.ts';
-import { logins, users } from '../../db/schema.ts';
+import { apiKeys, logins, users } from '../../db/schema.ts';
 
 export function createAuthRepository(db: Database) {
     return {
@@ -11,6 +11,15 @@ export function createAuthRepository(db: Database) {
                 .innerJoin(users, eq(users.id, logins.userId))
                 .where(and(eq(logins.tokenHash, tokenHash), gt(logins.expiresAt, now)))
                 .get()?.user,
+        findKeyOwner(keyHash: string, now: number) {
+            const key = db
+                .update(apiKeys)
+                .set({ lastUsedAt: now })
+                .where(eq(apiKeys.keyHash, keyHash))
+                .returning()
+                .get();
+            return key && db.select().from(users).where(eq(users.id, key.userId)).get();
+        },
         create(value: typeof logins.$inferInsert, now: number) {
             db.delete(logins).where(lte(logins.expiresAt, now)).run();
             db.insert(logins).values(value).run();

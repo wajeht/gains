@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { createApp } from './app.ts';
-import { createFakeGoogle } from '../test/helpers/app.ts';
+import { createFakeGoogle, setupApp } from '../test/helpers/app.ts';
 import { createContext } from './context.ts';
 
 const google = createFakeGoogle();
@@ -36,7 +36,8 @@ test('an unavailable database returns 503 without exposing the error', async () 
 });
 
 test('unknown API paths answer with JSON', async () => {
-    const response = await createApp(context).request('/api/nope');
+    const { signIn } = setupApp();
+    const response = await (await signIn()).request('nope');
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: 'Not found' });
 });

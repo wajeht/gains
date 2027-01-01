@@ -16,6 +16,9 @@ Connecting YouTube is a separate step that asks for permission to upload. Google
 then hands out a refresh token once. Gains encrypts it with the server key in
 `<DATABASE_FILE>.key`.
 
+Scripts use an API key instead: `Authorization: Bearer gains_…`. A key can do what
+its owner can, apart from managing keys and the account.
+
 `ADMIN_EMAIL` becomes an admin on their next sign-in.
 
 ## Where the code lives

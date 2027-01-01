@@ -1,6 +1,11 @@
 import { openDatabase } from './db/index.ts';
 import type { Google } from './google.ts';
 import { createLogger, type Logger } from './logger.ts';
+import {
+    createAccessCodesRepository,
+    createAccessCodesService,
+} from './routes/access-codes/index.ts';
+import { createApiKeysRepository, createApiKeysService } from './routes/api-keys/index.ts';
 import { createAuthRepository, createAuthService } from './routes/auth/index.ts';
 import { createHealthRepository, createHealthService } from './routes/health/index.ts';
 import { createUsersRepository } from './routes/users/index.ts';
@@ -36,6 +41,10 @@ export function createContext({
                 cipher,
                 adminEmail,
             }),
+            accessCodes: createAccessCodesService({
+                repository: createAccessCodesRepository(db),
+            }),
+            apiKeys: createApiKeysService({ repository: createApiKeysRepository(db) }),
             close: () => db.$client.close(),
         };
     } catch (error) {
