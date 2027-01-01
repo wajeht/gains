@@ -22,6 +22,15 @@ interface Options {
     readonly redirectUrl: string;
 }
 
+const upload = z.object({ id: z.string() });
+
+interface Video {
+    readonly title: string;
+    readonly type: string;
+    readonly size: number;
+    readonly body: ReadableStream<Uint8Array>;
+}
+
 async function readJson<T>(response: Response, schema: z.ZodType<T>) {
     if (!response.ok) throw new Error(`Google answered with ${response.status}`);
     return schema.parse(await response.json());
@@ -38,16 +47,22 @@ export function createGoogle({ clientId, clientSecret, redirectUrl }: Options) {
         return 'https://accounts.google.com/o/oauth2/v2/auth?' + query;
     }
 
-    async function exchangeCode(code: string) {
-        const response = await fetch('https://oauth2.googleapis.com/token', {
+    function requestTokens(options: Record<string, string>) {
+        return fetch('https://oauth2.googleapis.com/token', {
             method: 'POST',
             body: new URLSearchParams({
-                code,
                 client_id: clientId,
                 client_secret: clientSecret,
-                redirect_uri: redirectUrl,
-                grant_type: 'authorization_code',
+                ...options,
             }),
+        });
+    }
+
+    async function exchangeCode(code: string) {
+        const response = await requestTokens({
+            code,
+            redirect_uri: redirectUrl,
+            grant_type: 'authorization_code',
         });
         return readJson(response, tokens);
     }
@@ -70,6 +85,47 @@ export function createGoogle({ clientId, clientSecret, redirectUrl }: Options) {
         async readYouTubeToken(code: string) {
             const { refresh_token, scope } = await exchangeCode(code);
             return scope.split(' ').includes(youtubeScope) ? refresh_token : undefined;
+        },
+        /** Returns nothing once the user has taken the access away. */
+        async createAccessToken(refreshToken: string) {
+            const response = await requestTokens({
+                refresh_token: refreshToken,
+                grant_type: 'refresh_token',
+            });
+            if (response.status === 400) {
+                const { error } = z.object({ error: z.string() }).parse(await response.json());
+                if (error === 'invalid_grant') return;
+                throw new Error('Google answered with ' + error);
+            }
+            return (await readJson(response, tokens)).access_token;
+        },
+        /** Passes the video on while it arrives, so it never has to fit in memory. */
+        async uploadVideo(accessToken: string, { title, type, size, body }: Video) {
+            const start = await fetch(
+                'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json',
+                        'X-Upload-Content-Type': type,
+                        'X-Upload-Content-Length': String(size),
+                    },
+                    body: JSON.stringify({
+                        // 17 is the category for sports.
+                        snippet: { title, description: 'Uploaded with Gains', categoryId: '17' },
+                        status: { privacyStatus: 'unlisted', selfDeclaredMadeForKids: false },
+                    }),
+                },
+            );
+            const location = start.headers.get('location');
+            if (!start.ok || !location) throw new Error(`YouTube answered with ${start.status}`);
+            const response = await fetch(location, {
+                method: 'PUT',
+                headers: { 'Content-Type': type, 'Content-Length': String(size) },
+                body,
+            });
+            return (await readJson(response, upload)).id;
         },
     };
 }

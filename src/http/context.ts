@@ -15,6 +15,7 @@ import { createLogsRepository, createLogsService } from './routes/logs/index.ts'
 import { createSessionsRepository, createSessionsService } from './routes/sessions/index.ts';
 import { createSetsRepository, createSetsService } from './routes/sets/index.ts';
 import { createUsersRepository } from './routes/users/index.ts';
+import { createVideosRepository, createVideosService } from './routes/videos/index.ts';
 import { createKeyCipher, loadServerSecret } from './secret.ts';
 
 interface ContextOptions {
@@ -64,6 +65,13 @@ export function createContext({
             sessions: createSessionsService({ repository: sessions, blocks }),
             logs: createLogsService({ repository: logs, sessions }),
             sets: createSetsService({ repository: createSetsRepository(db), logs }),
+            videos: createVideosService({
+                repository: createVideosRepository(db),
+                logs,
+                users,
+                google,
+                cipher,
+            }),
             close: () => db.$client.close(),
         };
     } catch (error) {
