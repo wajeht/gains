@@ -15,14 +15,14 @@ onMounted(() => {
 
   if (userData) {
     try {
-      const user = JSON.parse(decodeURIComponent(userData));
+      const user = JSON.parse(userData);
 
       appStore.appVersion = appVersion;
       userStore.isLoggedIn = true;
       userStore.setUserInfo(user);
 
       if (appStore.redirect_url) {
-        router.push({ path: appStore.redirect_url });
+        router.push(appStore.redirect_url);
         appStore.redirect_url = null;
         return;
       }

@@ -4,7 +4,7 @@ import useAppStore from '../../store/app.store.js';
 import api from '@utils/fetch-with-style.js';
 import dayjs from 'dayjs';
 import Paginator from '../../components/shared/Paginator.vue';
-import { pickBy, isEqual } from 'lodash-es';
+import { pickBy, isEqual, omit } from 'lodash-es';
 
 const appStore = useAppStore();
 const users = ref([]);
@@ -131,17 +131,9 @@ async function deleteUser() {
 }
 
 async function modifyUser() {
-  const diff = pickBy(selectedModifyAUser, (v, k) => !isEqual(selectedModifyAUserOG[k], v));
-
-  // ------------ refactor this below ---------------------
-  // remember trying to convert the correct date format to insert into db
-  // db uses iso string
-  const dateFormat = (date) => dayjs(date).format('YYYY-MM-DD');
-  if (dateFormat(selectedModifyAUser.birth_date) === dateFormat(selectedModifyAUserOG.birth_date)) delete diff.birth_date; // prettier-ignore
-  if (dateFormat(selectedModifyAUser.created_at) === dateFormat(selectedModifyAUserOG.created_at)) delete diff.created_at; // prettier-ignore
-  if (diff.created_at) diff.created_at = dayjs(diff.created_at).toISOString();
-  if (diff.birth_date) diff.birth_date = dayjs(diff.birth_date).toISOString();
-  // ------------ refactor this above ---------------------
+  // the form only shows these dates, in a format of its own
+  const editable = omit(selectedModifyAUser, ['birth_date', 'created_at']);
+  const diff = pickBy(editable, (v, k) => !isEqual(selectedModifyAUserOG[k], v));
 
   if (Object.keys(diff).length === 0) {
     clearAndDismissModifyAUserModal();

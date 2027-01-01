@@ -592,53 +592,34 @@ router.beforeEach(async (to) => {
     return '/dashboard/error';
   }
 
-  // TODO: refactor this code below!
-  // if we hit required routes
-  if (to.matched.some((record) => record.meta.requiredAuth)) {
-    // if user has already logged in
-    if (userStore.isLoggedIn) {
-      // let them go wherever they want
-
-      //! ALERT: moved this code below to main.vue.js
-      //! we don't check every routes call anymore,
-      //! instead we check on app start
-      // check to see if token is still valid
-      // const res = await window.fetch(`/api/v1/users/check-authentication`);
-      // if (!res.ok) {
-      //   userStore.isLoggedIn = false;
-      //   userStore.clearUserInfo();
-      // }
-
-      // protect admin routes
-      if (to.path.includes('/admin') && userStore.user.role !== 'admin') {
-        return '/404';
-      }
-    } else {
-      // else go back to login page
-      appStore.redirect_url = to.path;
+  if (to.meta.requiredAuth) {
+    // The token itself is checked once, when the app starts.
+    if (!userStore.isLoggedIn) {
+      appStore.redirect_url = to.fullPath;
       return '/dashboard/login';
     }
-  } else {
-    if (userStore.isLoggedIn) {
-      // check to see if token is still valid
-      const res = await window.fetch(`/api/v1/users/${userStore.user.id}`);
 
-      if (!res.ok) {
-        userStore.isLoggedIn = false;
-        userStore.clearUserInfo();
-        return;
-      }
-
-      // protect admin routes
-      if (to.path.includes('/admin') && userStore.user.role !== 'admin') {
-        return '/404';
-      }
-
-      // if they are already login, redirect to dashboard
-      if (to.path.match(/(login)/)?.length) {
-        return `/dashboard/profile/${userStore.user.username}`;
-      }
+    if (to.path.startsWith('/admin') && userStore.user.role !== 'admin') {
+      return '/404';
     }
+
+    return;
+  }
+
+  if (!userStore.isLoggedIn) return;
+
+  // check to see if token is still valid
+  const res = await window.fetch(`/api/v1/users/${userStore.user.id}`);
+
+  if (!res.ok) {
+    userStore.isLoggedIn = false;
+    userStore.clearUserInfo();
+    return;
+  }
+
+  // if they are already logged in, redirect to dashboard
+  if (to.name === 'Login' || to.name === 'DashboardLogin') {
+    return `/dashboard/profile/${userStore.user.username}`;
   }
 });
 
