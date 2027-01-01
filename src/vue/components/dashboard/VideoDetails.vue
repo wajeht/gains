@@ -362,11 +362,15 @@ async function postAComment() {
                 <!-- block -->
                 <small v-if="currentSessionDetails.block_name">
                   <router-link
+                    v-if="userStore.user.id === currentSessionDetails.user_id"
                     :to="`/dashboard/blocks/${currentSessionDetails.block_id}`"
                     class="link-secondary text-decoration-none"
                   >
                     <i class="bi bi-bricks me-1"></i>{{ currentSessionDetails.block_name }}
                   </router-link>
+                  <span v-else
+                    ><i class="bi bi-bricks me-1"></i>{{ currentSessionDetails.block_name }}</span
+                  >
                 </small>
               </span>
 

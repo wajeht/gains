@@ -14,7 +14,7 @@ import Backheader from '../../../../components/dashboard/headers/Backheader.vue'
           <p class="fw-light">
             Here are list of questions commonly asked. If you do not find what you are looking for
             feel free to drop us a question
-            <router-link to="/dashboard/settings/others/send-feedback">here!</router-link>
+            <a href="https://github.com/wajeht/gains/issues" target="_blank">here!</a>
           </p>
 
           <!-- 1 -->

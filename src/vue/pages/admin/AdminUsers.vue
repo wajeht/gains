@@ -18,6 +18,7 @@ const checkAllRef = ref();
 const deleteAUserLoading = ref(false);
 const addAUserLoading = ref(false);
 const modifyAUserLoading = ref(false);
+const newUser = reactive({ username: '', email: '' });
 const selectedModifyAUserOG = reactive({});
 const selectedModifyAUser = reactive({});
 const selectedModifyAUserIndex = ref(-1);
@@ -45,7 +46,34 @@ watch(checkAll, (value) => {
 });
 
 async function addUser() {
-  clearAndDismissAddAUserModal();
+  try {
+    addAUserLoading.value = true;
+
+    const res = await api.post(`/api/v1/users`, newUser);
+    const json = await res.json();
+
+    if (!res.ok) {
+      if (json.errors) {
+        throw json.errors;
+      } else {
+        throw json.message;
+      }
+    }
+
+    clearAndDismissAddAUserModal();
+    alert.type = '';
+    alert.msg = '';
+    await resetTable();
+  } catch (e) {
+    clearAndDismissAddAUserModal();
+    alert.type = 'danger';
+    if (Array.isArray(e)) {
+      alert.msg = e.map((cur) => cur.msg).join(' ');
+      return;
+    } else {
+      alert.msg = e;
+    }
+  }
 }
 
 async function deleteUser() {
@@ -166,7 +194,7 @@ async function fetchUsers({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
     loading.value = true;
 
     const res = await api.get(
-      `/api/v1/users?perPage=${perPage}&currentPage=${currentPage}&search=${searchInput.value}`,
+      `/api/v1/users?perPage=${perPage}&currentPage=${currentPage}&search=${encodeURIComponent(searchInput.value)}`,
     );
     const json = await res.json();
     if (res.status >= 500) {
@@ -222,6 +250,8 @@ function clearAndDismissDeleteAUserModal() {
 }
 
 function clearAndDismissAddAUserModal() {
+  addAUserLoading.value = false;
+  Object.assign(newUser, { username: '', email: '' });
   const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('add-a-user'));
   modal.hide();
 }
@@ -498,6 +528,12 @@ function clearAndDismissModifyAUserModal() {
                         Object.assign(selectedModifyAUserOG, ...users.filter((x) => x.id === u.id));
                         Object.assign(selectedModifyAUser, ...users.filter((x) => x.id === u.id));
 
+                        // the api returns 0 and 1, the selects use booleans
+                        for (const user of [selectedModifyAUserOG, selectedModifyAUser]) {
+                          user.deleted = Boolean(user.deleted);
+                          user.verified = Boolean(user.verified);
+                        }
+
                         selectedModifyAUser.birth_date = dayjs(
                           selectedModifyAUser.birth_date,
                         ).format('YYYY-MM-DD');
@@ -643,8 +679,8 @@ function clearAndDismissModifyAUserModal() {
                 v-model="selectedModifyAUser.deleted"
                 :disabled="modifyAUserLoading"
               >
-                <option value="false">Active</option>
-                <option value="true">Inactive</option>
+                <option :value="false">Active</option>
+                <option :value="true">Inactive</option>
               </select>
             </div>
 
@@ -656,8 +692,8 @@ function clearAndDismissModifyAUserModal() {
                 v-model="selectedModifyAUser.verified"
                 :disabled="modifyAUserLoading"
               >
-                <option value="false">Unverified</option>
-                <option value="true">Verified</option>
+                <option :value="false">Unverified</option>
+                <option :value="true">Verified</option>
               </select>
             </div>
           </div>
@@ -759,7 +795,34 @@ function clearAndDismissModifyAUserModal() {
 
         <!-- body -->
         <div class="modal-body">
-          <p class="mb-0 pb-0 text-center">add a using stuff here</p>
+          <!-- username -->
+          <div class="mb-3">
+            <label for="add-a-user-username" class="form-label">Username*</label>
+            <input
+              v-model="newUser.username"
+              id="add-a-user-username"
+              class="form-control"
+              type="text"
+              minlength="6"
+              maxlength="20"
+              required
+              :disabled="addAUserLoading"
+            />
+          </div>
+
+          <!-- email -->
+          <div>
+            <label for="add-a-user-email" class="form-label">Email*</label>
+            <input
+              v-model="newUser.email"
+              id="add-a-user-email"
+              class="form-control"
+              type="email"
+              required
+              :disabled="addAUserLoading"
+            />
+            <small class="text-muted">They sign in with the Google account of this email.</small>
+          </div>
         </div>
 
         <!-- footer -->

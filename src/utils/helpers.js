@@ -34,12 +34,35 @@ export function isMobile() {
 }
 
 export function calculateE1RM(weight, rpe, reps) {
-  if (rpe === 0 || rpe === null) {
+  if (!rpe) {
     return Math.ceil(weight * (reps - 1) * 0.03) + weight;
   } else {
     // prettier-ignore
     return (Math.ceil(weight * ((10 - (rpe + 1)) + reps) * 0.03 + weight));
   }
+}
+
+/** Totals per exercise, the one with the most volume first. */
+export function summarizeSets(sets) {
+  const exercises = new Map();
+
+  for (const { exercise_id, name, reps, weight, rpe } of sets) {
+    const total = exercises.get(exercise_id) ?? {
+      exercise_id,
+      name,
+      sets: 0,
+      reps: 0,
+      volume: 0,
+      e1rm: 0,
+    };
+    total.sets += 1;
+    total.reps += reps ?? 0;
+    total.volume += (reps ?? 0) * (weight ?? 0);
+    if (reps && weight) total.e1rm = Math.max(total.e1rm, calculateE1RM(weight, rpe, reps));
+    exercises.set(exercise_id, total);
+  }
+
+  return [...exercises.values()].sort((a, b) => b.volume - a.volume);
 }
 
 export function filesize(bytes) {

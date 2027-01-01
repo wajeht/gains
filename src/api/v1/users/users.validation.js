@@ -79,6 +79,16 @@ export const deleteUser = [
       const user = await UserQueries.findUserById(value);
       if (user.length === 0) throw new Error('User does not exist!');
     }),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 250 })
+    .withMessage('reason must be less than 250 characters long'),
+  body('feedback')
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('feedback must be less than 1000 characters long'),
 ];
 
 export const patchUser = [

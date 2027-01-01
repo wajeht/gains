@@ -4,6 +4,9 @@ import { StatusCodes } from '../../../config/status-codes.js';
 import CustomError from '../../api.errors.js';
 import { isAdmin } from '../../api.middlewares.js';
 import { omit } from 'lodash-es';
+import { admin } from '../../../config/env.js';
+import EmailService from '../../../services/email.service.js';
+import generateDefaultExercises from '../../../utils/generate-default-exercises.js';
 import * as JobsServices from '../../../services/job.services.js';
 import db from '../../../db/db.js';
 
@@ -28,6 +31,7 @@ export async function getCheckAuthentication(req, res) {
 
 export async function postUser(req, res) {
   const user = await UsersQueries.createUser(req.body);
+  await generateDefaultExercises(user[0].id);
 
   logger.info(`User ${user[0].id} was created!`);
 
@@ -96,11 +100,23 @@ export async function patchUser(req, res) {
 
 export async function deleteUser(req, res) {
   const { id } = req.params;
+  const { reason, feedback } = req.body ?? {};
   const user = await UsersQueries.deleteUser(id);
 
   logger.info(`UserID: ${id} has disabled their account!`);
 
+  if (admin.email && (reason || feedback)) {
+    EmailService.send({
+      to: admin.email,
+      subject: 'Someone deleted their account',
+      template: 'account-deleted',
+      data: { reason, feedback },
+    });
+  }
+
   if (user[0].id === Number(req.user.user_id)) {
+    await UsersQueries.deleteUserData(id);
+
     res.cookie('token', '', {
       httpOnly: true,
       expires: new Date(Date.now()),

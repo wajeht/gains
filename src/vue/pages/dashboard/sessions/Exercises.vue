@@ -50,9 +50,8 @@ onMounted(() => {
 });
 
 onMounted(() => {
-  let back = router.options.history.state.back?.split('/');
-  back = back[back?.length - 1];
-  previousPageName.value = capitalizeAWord(back);
+  const back = router.options.history.state.back ?? '/dashboard/sessions';
+  previousPageName.value = capitalizeAWord(back.split('/').pop());
 });
 
 async function getUserExercise() {

@@ -45,9 +45,10 @@ export const deleteApiKey = [
     .isInt()
     .withMessage('api_key_id must be an ID!')
     .bail()
-    .custom(async (api_key_id) => {
+    .custom(async (api_key_id, { req }) => {
       const api = await ApiKeysQueries.getApiKeyByApiId(api_key_id);
-      if (api.length === 0) throw new Error('api_key_id does not exist!');
+      if (api[0]?.user_id !== Number(req.user.user_id))
+        throw new Error('api_key_id does not exist!');
       return true;
     })
     .toInt(),

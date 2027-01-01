@@ -277,11 +277,13 @@ async function getSessions() {
                     <!-- block -->
                     <small v-if="s.block_name">
                       <router-link
+                        v-if="userStore.user.id === s.user_id"
                         :to="`/dashboard/blocks/${s.block_id}`"
                         class="link-secondary text-decoration-none"
                       >
                         <i class="bi bi-bricks me-1"></i>{{ s.block_name }}
                       </router-link>
+                      <span v-else><i class="bi bi-bricks me-1"></i>{{ s.block_name }}</span>
                     </small>
                   </span>
 

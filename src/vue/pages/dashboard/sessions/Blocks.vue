@@ -55,9 +55,8 @@ onMounted(() => {
 });
 
 onMounted(() => {
-  let back = router.options.history.state.back?.split('/');
-  back = back[back?.length - 1];
-  previousPageName.value = capitalizeAWord(back);
+  const back = router.options.history.state.back ?? '/dashboard/sessions';
+  previousPageName.value = capitalizeAWord(back.split('/').pop());
 });
 
 watch(
@@ -142,7 +141,7 @@ async function addABlock() {
       }
     }
 
-    blocks.items.unshift(block);
+    blocks.items.unshift(json.data[0]);
 
     clearDataAndDismissModal();
 
