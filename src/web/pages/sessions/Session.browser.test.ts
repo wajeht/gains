@@ -92,6 +92,28 @@ test('connects YouTube and uploads a video', async ({ page }) => {
     await expect(page.getByText('Video removed')).toBeVisible();
 });
 
+test('offers to connect YouTube again once the access is gone', async ({ page }) => {
+    await startSession(page, 'revoker');
+    await addBench(page);
+    await page.getByRole('link', { name: 'Connect YouTube to add videos' }).click();
+    await expect(page.getByRole('button', { name: 'Add video' })).toBeVisible();
+
+    await page.route('**/api/logs/*/videos', async (route) => {
+        await page.route('**/api/auth/me', async (me) => {
+            const { user } = await (await me.fetch()).json();
+            await me.fulfill({ json: { user: { ...user, youtubeConnected: false } } });
+        });
+        await route.fulfill({ status: 409, json: { error: 'Connect your YouTube account.' } });
+    });
+    await page.getByLabel('Video', { exact: true }).setInputFiles({
+        name: 'lift.mp4',
+        mimeType: 'video/mp4',
+        buffer: Buffer.from('not really a video'),
+    });
+    await expect(page.getByText('Connect your YouTube account.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Connect YouTube to add videos' })).toBeVisible();
+});
+
 test('deletes a session', async ({ page }) => {
     await startSession(page, 'deleter');
     await page.getByRole('button', { name: 'Session actions' }).click();

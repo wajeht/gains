@@ -2,7 +2,7 @@
 defineProps<{ label: string; tabs: readonly { to: string; label: string }[] }>();
 </script>
 <template>
-    <nav :aria-label="label" class="mb-6 flex gap-1 overflow-x-auto border-b">
+    <nav :aria-label="label" class="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b">
         <RouterLink
             v-for="tab in tabs"
             :key="tab.to"
