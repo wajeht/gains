@@ -11,8 +11,7 @@ export function createApiKeysRoutes({ apiKeys }: AppContext) {
         .post('/', jsonBody(apiKey), (c) =>
             c.json(apiKeys.create(c.var.user.id, c.req.valid('json').name), 201),
         )
-        .delete('/:id', idParam(), (c) => {
-            const row = apiKeys.remove(c.var.user.id, c.req.valid('param').id);
-            return row ? c.json(row) : c.json({ error: 'This key no longer exists.' }, 404);
-        });
+        .delete('/:id', idParam(), (c) =>
+            c.json(apiKeys.remove(c.var.user.id, c.req.valid('param').id)),
+        );
 }

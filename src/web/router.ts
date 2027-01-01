@@ -92,6 +92,46 @@ export const router = createRouter({
                     component: () => import('./pages/messages/Conversation.vue'),
                 },
                 { path: 'search', component: () => import('./pages/search/Search.vue') },
+                { path: 'tools', component: () => import('./pages/tools/Tools.vue') },
+                {
+                    path: 'tools/one-rep-max',
+                    component: () => import('./pages/tools/calculators/OneRepMax.vue'),
+                },
+                {
+                    path: 'tools/working-weight',
+                    component: () => import('./pages/tools/calculators/WorkingWeight.vue'),
+                },
+                {
+                    path: 'tools/plates',
+                    component: () => import('./pages/tools/calculators/Plates.vue'),
+                },
+                {
+                    path: 'tools/attempts',
+                    component: () => import('./pages/tools/calculators/Attempts.vue'),
+                },
+                {
+                    path: 'tools/reports',
+                    component: () => import('./pages/tools/reports/Reports.vue'),
+                },
+                {
+                    path: 'tools/weight',
+                    props: { kind: 'weight' },
+                    component: () => import('./pages/tools/trackers/Tracker.vue'),
+                },
+                {
+                    path: 'tools/calories',
+                    props: { kind: 'calories' },
+                    component: () => import('./pages/tools/trackers/Tracker.vue'),
+                },
+                {
+                    path: 'tools/recovery',
+                    props: { kind: 'recovery' },
+                    component: () => import('./pages/tools/trackers/Tracker.vue'),
+                },
+                {
+                    path: 'tools/access-codes',
+                    component: () => import('./pages/tools/access-codes/AccessCodes.vue'),
+                },
                 { path: 'settings', component: () => import('./pages/settings/Settings.vue') },
             ],
         },

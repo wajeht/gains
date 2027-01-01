@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleUser, Dumbbell, MessageCircle, Search, Users } from '@lucide/vue';
+import { CircleUser, Dumbbell, MessageCircle, Search, Users, Wrench } from '@lucide/vue';
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
@@ -31,6 +31,12 @@ const links = computed(() => [
         label: 'Community',
         icon: Users,
         active: route.path.startsWith('/community'),
+    },
+    {
+        to: '/tools',
+        label: 'Tools',
+        icon: Wrench,
+        active: route.path.startsWith('/tools'),
     },
     {
         to: '/messages',

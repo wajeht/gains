@@ -11,8 +11,7 @@ export function createAccessCodesRoutes({ accessCodes }: AppContext) {
         .post('/', jsonBody(accessCode), (c) =>
             c.json(accessCodes.create(c.var.user.id, c.req.valid('json')), 201),
         )
-        .delete('/:id', idParam(), (c) => {
-            const row = accessCodes.remove(c.var.user.id, c.req.valid('param').id);
-            return row ? c.json(row) : c.json({ error: 'This code no longer exists.' }, 404);
-        });
+        .delete('/:id', idParam(), (c) =>
+            c.json(accessCodes.remove(c.var.user.id, c.req.valid('param').id)),
+        );
 }

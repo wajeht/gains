@@ -1,3 +1,4 @@
+import { rejectMissing } from '../../errors.ts';
 import { randomBytes } from 'crypto';
 import { tokenHash } from '../auth/auth.service.ts';
 import type { createApiKeysRepository } from './api-keys.repository.ts';
@@ -20,6 +21,8 @@ export function createApiKeysService({
             });
             return { ...row, key };
         },
-        remove: repository.remove,
+        remove(userId: number, id: number) {
+            return repository.remove(userId, id) ?? rejectMissing('key');
+        },
     };
 }
