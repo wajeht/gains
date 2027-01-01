@@ -6,6 +6,7 @@ import { accountQuery, queryClient } from './queries.ts';
 declare module 'vue-router' {
     interface RouteMeta {
         signedIn?: boolean;
+        admin?: boolean;
     }
 }
 
@@ -133,6 +134,22 @@ export const router = createRouter({
                     component: () => import('./pages/tools/access-codes/AccessCodes.vue'),
                 },
                 { path: 'settings', component: () => import('./pages/settings/Settings.vue') },
+                {
+                    path: 'admin',
+                    meta: { admin: true },
+                    component: () => import('./pages/admin/Admin.vue'),
+                    children: [
+                        { path: '', component: () => import('./pages/admin/AdminUsers.vue') },
+                        {
+                            path: 'sessions',
+                            component: () => import('./pages/admin/AdminSessions.vue'),
+                        },
+                        {
+                            path: 'videos',
+                            component: () => import('./pages/admin/AdminVideos.vue'),
+                        },
+                    ],
+                },
             ],
         },
     ],
@@ -144,4 +161,5 @@ router.beforeEach(async (to) => {
     const account = await queryClient.ensureQueryData(accountQuery);
     if (isHome) return account ? '/sessions' : undefined;
     if (!account) return { path: '/login', query: { next: to.fullPath } };
+    if (to.meta.admin && account.role !== 'admin') return '/';
 });

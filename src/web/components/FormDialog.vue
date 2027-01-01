@@ -10,10 +10,19 @@ import {
 } from './ui/dialog';
 import { Spinner } from './ui/spinner';
 
-withDefaults(defineProps<{ title: string; text?: string; action?: string; busy?: boolean }>(), {
-    text: '',
-    action: 'Save',
-});
+withDefaults(
+    defineProps<{
+        title: string;
+        text?: string;
+        action?: string;
+        busy?: boolean;
+        disabled?: boolean;
+    }>(),
+    {
+        text: '',
+        action: 'Save',
+    },
+);
 defineEmits<{ submit: [] }>();
 const open = defineModel<boolean>('open', { required: true });
 </script>
@@ -30,7 +39,7 @@ const open = defineModel<boolean>('open', { required: true });
                 <slot />
                 <DialogFooter>
                     <slot name="actions" />
-                    <Button type="submit" :disabled="busy"
+                    <Button type="submit" :disabled="busy || disabled"
                         ><Spinner v-if="busy" />{{ action }}</Button
                     >
                 </DialogFooter>
