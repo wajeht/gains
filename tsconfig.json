@@ -12,7 +12,8 @@
         "verbatimModuleSyntax": true,
         "moduleResolution": "Bundler",
         "noEmit": true,
-        "allowImportingTsExtensions": true
+        "allowImportingTsExtensions": true,
+        "paths": { "@/*": ["./src/web/*"] }
     },
     "include": ["src/**/*.ts", "*.config.ts"],
     "exclude": ["src/web"]
