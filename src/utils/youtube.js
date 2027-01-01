@@ -2,6 +2,9 @@ import { google } from 'googleapis';
 import fs from 'fs';
 import logger from './logger.js';
 import db from '../db/db.js';
+import CustomError from '../api/api.errors.js';
+
+const CONNECT_MESSAGE = 'Connect your YouTube account to upload videos!';
 
 function createOAuth2Client(tokens) {
   const oauth2Client = new google.auth.OAuth2(
@@ -45,13 +48,36 @@ async function refreshTokenIfNeeded(userId, tokens) {
   };
 }
 
+/** Google answers `invalid_grant` once the user has taken the access away. */
+async function forgetRevokedAccess(userId, error) {
+  if (error.response?.data?.error !== 'invalid_grant') return error;
+
+  await db('user_details')
+    .update({
+      google_access_token: null,
+      google_refresh_token: null,
+      google_token_expires_at: null,
+    })
+    .where({ user_id: userId });
+
+  return new CustomError.BadRequestError(CONNECT_MESSAGE);
+}
+
 export async function uploadToYouTube(userId, videoPath, title, description = '') {
   const [userDetails] = await db('user_details').where({ user_id: userId });
 
-  if (!userDetails?.google_access_token) {
-    throw new Error('User not authenticated with Google. Please re-login.');
+  if (!userDetails?.google_refresh_token) {
+    throw new CustomError.BadRequestError(CONNECT_MESSAGE);
   }
 
+  try {
+    return await upload(userId, userDetails, videoPath, title, description);
+  } catch (error) {
+    throw await forgetRevokedAccess(userId, error);
+  }
+}
+
+async function upload(userId, userDetails, videoPath, title, description) {
   const tokens = await refreshTokenIfNeeded(userId, userDetails);
 
   const oauth2Client = createOAuth2Client({

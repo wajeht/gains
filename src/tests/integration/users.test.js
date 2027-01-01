@@ -20,6 +20,9 @@ describe('user accounts', () => {
       .insert({ email: 'other@example.com', username: 'other_lifter' })
       .returning('*');
     await db('user_details').insert({ user_id: other.id, first_name: 'Other' });
+    await db('user_details')
+      .update({ google_access_token: 'access-token', google_refresh_token: 'refresh-token' })
+      .where({ user_id: victim.id });
   });
 
   beforeEach(async () => {

@@ -10,6 +10,15 @@ const userStore = useUserStore();
 const appStore = useAppStore();
 
 onMounted(() => {
+  // back from connecting YouTube while signed in
+  if (route.query.youtube) {
+    const connected = route.query.youtube === 'connected';
+    appStore.showToast(connected ? 'YouTube is connected!' : 'YouTube was not connected.');
+    router.push(appStore.redirect_url || '/dashboard/sessions');
+    appStore.redirect_url = null;
+    return;
+  }
+
   const userData = route.query.user;
   const appVersion = route.query.appVersion;
 
@@ -48,7 +57,7 @@ onMounted(() => {
       <div class="spinner-border" role="status">
         <span class="visually-hidden">Loading...</span>
       </div>
-      <p class="mt-3">Logging you in...</p>
+      <p class="mt-3">One moment...</p>
     </div>
   </div>
 </template>
