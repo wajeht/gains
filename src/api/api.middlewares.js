@@ -4,7 +4,14 @@ import { jwt_secret } from '../config/env.js';
 import { validationResult } from 'express-validator';
 import CustomError from './api.errors.js';
 
-export function authenticateUser(req, res, next, ui = false) {
+/** Deleting an account or an API key has to end the access its tokens give. */
+async function isActive({ user_id, role }, token) {
+  const user = await db('users').where({ id: user_id, deleted: false }).first();
+  if (!user || !role?.startsWith('api-')) return Boolean(user);
+  return Boolean(await db('api_keys').where({ key: token, user_id, deleted: false }).first());
+}
+
+export async function authenticateUser(req, res, next, ui = false) {
   try {
     let token = null;
 
@@ -24,6 +31,7 @@ export function authenticateUser(req, res, next, ui = false) {
 
     try {
       const verified = jwt.verify(token, jwt_secret);
+      if (!(await isActive(verified, token))) throw new Error('No longer active');
       req.user = {
         user_id: verified.user_id,
         role: verified.role,
@@ -112,6 +120,8 @@ export const authorizeRowOwner = (source, tables) => {
 export const validator = (schemas) => {
   return async (req, res, next) => {
     try {
+      // Express parses the query again on every read, which drops what the schemas convert.
+      Object.defineProperty(req, 'query', { value: req.query, writable: true });
       await Promise.all(schemas.map((schema) => schema.run(req)));
       const result = validationResult(req);
       if (result.isEmpty()) return next();

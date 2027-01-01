@@ -9,6 +9,8 @@ const userStore = useUserStore();
 const alert = reactive({ type: '', msg: '' }); // prettier-ignore
 const deleteAccountLoading = ref(false);
 const iAmSure = ref(false);
+const reason = ref('');
+const feedback = ref('');
 
 onMounted(() => {
   if (!alert.msg && !alert.type) {
@@ -22,7 +24,10 @@ async function deleteAccount() {
   try {
     deleteAccountLoading.value = true;
 
-    const res = await api.delete(`/api/v1/users/${userStore.user.id}`);
+    const res = await api.delete(`/api/v1/users/${userStore.user.id}`, {
+      reason: reason.value,
+      feedback: feedback.value,
+    });
     const json = await res.json();
     if (res.status >= 500) {
       throw new Error(
@@ -83,11 +88,11 @@ function clearAndDismissDeleteAccountModal() {
                   >What is the main reason you are deleting your account?
                   <small class="text-muted fst-italic">(optional)</small></label
                 >
-                <select class="form-select" id="reasons">
-                  <option selected disabled>Select a reason</option>
-                  <option value="1">user experience sucks</option>
-                  <option value="2">i like instagram better</option>
-                  <option value="3">other reasons</option>
+                <select v-model="reason" class="form-select" id="reasons">
+                  <option value="" disabled>Select a reason</option>
+                  <option>user experience sucks</option>
+                  <option>i like instagram better</option>
+                  <option>other reasons</option>
                 </select>
               </div>
 
@@ -97,7 +102,13 @@ function clearAndDismissDeleteAccountModal() {
                   >We are sorry to see you go. Please explain why you are leaving to help us improve
                   <small class="text-muted fst-italic">(optional)</small></label
                 >
-                <textarea class="form-control form-control-sm" id="feedback" rows="5"></textarea>
+                <textarea
+                  v-model="feedback"
+                  maxlength="1000"
+                  class="form-control form-control-sm"
+                  id="feedback"
+                  rows="5"
+                ></textarea>
               </div>
 
               <!-- checkbox -->

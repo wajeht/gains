@@ -8,6 +8,7 @@ import RegularPrivacy from './pages/regular/RegularPrivacy.vue';
 import RegularHome from './pages/regular/RegularHome.vue';
 import RegularLogin from './pages/regular/RegularLogin.vue';
 import RegularNotFound from './pages/regular/RegularNotFound.vue';
+import ApiDocs from './pages/regular/ApiDocs.vue';
 import OAuthCallback from './pages/regular/OAuthCallback.vue';
 
 // -------------------- admin ---------------------------
@@ -41,6 +42,7 @@ import Exercises from './pages/dashboard/sessions/Exercises.vue';
 
 import Exercise from './pages/dashboard/Exercise.vue';
 import Category from './pages/dashboard/Category.vue';
+import Block from './pages/dashboard/Block.vue';
 
 // --- settings ---
 import Settings from './pages/dashboard/settings/Settings.vue';
@@ -111,6 +113,15 @@ const routes = [
     path: '/privacy',
     name: 'RegularPrivacy',
     component: RegularPrivacy,
+    meta: {
+      layout: 'RegularLayout',
+      requiredAuth: false,
+    },
+  },
+  {
+    path: '/docs/api',
+    name: 'ApiDocs',
+    component: ApiDocs,
     meta: {
       layout: 'RegularLayout',
       requiredAuth: false,
@@ -467,6 +478,18 @@ const routes = [
     component: Category,
     props: (route) => ({
       category_id: Number(route.params.category_id),
+    }),
+    meta: {
+      layout: 'SingleDashboardLayout',
+      requiredAuth: true,
+    },
+  },
+  {
+    path: '/dashboard/blocks/:block_id',
+    name: 'Block',
+    component: Block,
+    props: (route) => ({
+      block_id: Number(route.params.block_id),
     }),
     meta: {
       layout: 'SingleDashboardLayout',

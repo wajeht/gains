@@ -1,6 +1,7 @@
 import { StatusCodes } from '../../config/status-codes.js';
 import dayjs from 'dayjs';
 import db from '../../db/db.js';
+import * as AdminQueries from './admin.queries.js';
 
 export async function getStats(req, res) {
   const today = dayjs().endOf('day').toISOString();
@@ -62,5 +63,33 @@ export async function getRefreshIndex(req, res) {
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
     data: [],
+  });
+}
+
+export async function getSessions(req, res) {
+  const { search = '', perPage = 10, currentPage = 1 } = req.query;
+
+  const sessions = await AdminQueries.getSessions({ search, pagination: { perPage, currentPage } });
+
+  res.status(StatusCodes.OK).json({
+    status: 'success',
+    request_url: req.originalUrl,
+    message: 'The resource was returned successfully!',
+    data: sessions.data,
+    pagination: sessions.pagination,
+  });
+}
+
+export async function getVideos(req, res) {
+  const { search = '', perPage = 10, currentPage = 1 } = req.query;
+
+  const videos = await AdminQueries.getVideos({ search, pagination: { perPage, currentPage } });
+
+  res.status(StatusCodes.OK).json({
+    status: 'success',
+    request_url: req.originalUrl,
+    message: 'The resource was returned successfully!',
+    data: videos.data,
+    pagination: videos.pagination,
   });
 }

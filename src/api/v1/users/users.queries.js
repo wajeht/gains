@@ -17,13 +17,16 @@ export function getAllUsers({
     .leftJoin('user_details as ud', 'u.id', 'ud.user_id')
     .whereRaw(
       `
-      ud.first_name like ?
+      (ud.first_name like ?
       or ud.last_name like ?
       or u.username like ?
-      ${asAdmin ? 'or u.email like ?' : ''}
+      ${asAdmin ? 'or u.email like ?' : ''})
       `,
       asAdmin ? [term, term, term, term] : [term, term, term],
     )
+    .modify((users) => {
+      if (!asAdmin) users.andWhere('u.deleted', false);
+    })
     .orderBy('u.id', 'desc')
     .paginate({
       ...pagination,
@@ -53,7 +56,7 @@ export async function createUser(body) {
 
 export function findUserById(id) {
   return db
-    .select('*', 'users.id as id')
+    .select('*', 'users.id as id', 'users.deleted as deleted')
     .from('users')
     .leftJoin('user_details', 'users.id', 'user_details.user_id')
     .where({ 'users.id': id });

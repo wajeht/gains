@@ -64,7 +64,7 @@ export async function getSessionsByUserId(
     .where('sessions.user_id', user_id)
     .andWhere('sessions.deleted', false)
     .orderBy('sessions.id', 'desc')
-    .paginate(pagination);
+    .paginate({ ...pagination, isLengthAware: true });
 
   // Get logs for each session
   for (const session of sessions.data) {
@@ -268,9 +268,10 @@ export async function getAllSessions(pagination = { perPage: null, currentPage: 
     .innerJoin('user_details as ud', 'ud.user_id', 'u.id')
     .where('ss.deleted', false)
     .whereNotNull('ss.end_date')
+    .andWhere('u.deleted', false)
     .groupBy('ss.id', 'b.id', 'v.id', 'u.id', 'ud.id')
     .orderBy('ss.id', 'desc')
-    .paginate(pagination);
+    .paginate({ ...pagination, isLengthAware: true });
 
   // Get logs, sets, videos, tags, and comment counts for each session
   for (const session of sessions.data) {

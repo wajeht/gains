@@ -49,7 +49,7 @@ onMounted(async () => {
 async function loadProfile() {
   try {
     // Get user by username
-    const res = await api.get(`/api/v1/users?search=${props.username}`);
+    const res = await api.get(`/api/v1/users?search=${encodeURIComponent(props.username)}`);
     const json = await res.json();
 
     if (!res.ok) throw json.errors || json.message;

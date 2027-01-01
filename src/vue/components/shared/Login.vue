@@ -18,6 +18,9 @@ onMounted(() => {
         alert.value.msg =
           'Your Google email is not verified. Please verify your email with Google first.';
         break;
+      case 'account_deleted':
+        alert.value.msg = 'This account has been deleted.';
+        break;
       case 'oauth_failed':
         alert.value.msg = 'Google authentication failed. Please try again.';
         break;

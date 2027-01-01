@@ -2,6 +2,7 @@ import CustomError from '../../api.errors.js';
 import { StatusCodes } from '../../../config/status-codes.js';
 import * as BlocksQueries from './blocks.queries.js';
 import logger from '../../../utils/logger.js';
+import { summarizeSets } from '../../../utils/helpers.js';
 
 export async function getBlocks(req, res) {
   const blocks = await BlocksQueries.getBlocksByUserId(req.user.user_id);
@@ -21,11 +22,16 @@ export async function getBlock(req, res) {
   if (!block.length)
     throw new CustomError.BadRequestError(`There is no block available for block id ${bid}!`); // prettier-ignore
 
+  const [sessions, sets] = await Promise.all([
+    BlocksQueries.getSessionsByBlockId(bid),
+    BlocksQueries.getSetsByBlockId(bid),
+  ]);
+
   res.status(StatusCodes.OK).json({
     status: 'success',
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
-    data: block,
+    data: [{ ...block[0], sessions, exercises: summarizeSets(sets) }],
   });
 }
 
