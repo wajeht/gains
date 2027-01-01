@@ -1,5 +1,5 @@
-<script setup>
-import useUserStore from '../../../store/user.store';
+<script setup lang="ts">
+import useUserStore from '../../../store/user.store.ts';
 const userStore = useUserStore();
 </script>
 

@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { AdminVideo, PageInfo } from '../../types.ts';
 import { ref, onMounted, reactive } from 'vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 import Paginator from '../../components/shared/Paginator.vue';
 
-const videos = ref([]);
+const videos = ref<AdminVideo[]>([]);
 const loading = ref(false);
 const searchInput = ref('');
 
@@ -14,7 +15,7 @@ const DEFAULT_PER_PAGE = 10;
 
 const pagination = reactive({
   perPage: DEFAULT_PER_PAGE,
-});
+} as PageInfo);
 
 onMounted(async () => {
   await fetchVideos({});
@@ -44,7 +45,7 @@ async function fetchVideos({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
 
     videos.value = json.data;
     Object.assign(pagination, json.pagination);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -130,7 +131,7 @@ async function fetchVideos({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
           <tr v-for="v in videos" :key="`video-key-${v.id}`">
             <th scope="row">{{ v.id }}</th>
             <td>
-              <a :href="v.youtube_url" target="_blank" rel="noopener" class="link-dark">
+              <a :href="v.youtube_url!" target="_blank" rel="noopener" class="link-dark">
                 <img
                   v-if="v.youtube_thumbnail"
                   :src="v.youtube_thumbnail"
@@ -164,7 +165,7 @@ async function fetchVideos({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
       <Paginator
         :pagination="pagination"
         @previous="fetchVideos({ currentPage: pagination.currentPage - 1 })"
-        @to="(page) => fetchVideos({ currentPage: page })"
+        @to="(page: number) => fetchVideos({ currentPage: page })"
         @next="fetchVideos({ currentPage: pagination.currentPage + 1 })"
       />
     </div>

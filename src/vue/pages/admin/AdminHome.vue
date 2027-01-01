@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, onMounted } from 'vue';
-import api from '@utils/fetch-with-style';
+import api from '@utils/fetch-with-style.ts';
 
 const states = reactive({
   users: 0,
@@ -14,7 +14,7 @@ async function getStats() {
 
     states.users = data.data[0].users.length;
     states.videos = data.data[0].videos.length;
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
   }
 }

@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { SetsHistory } from '../../types.ts';
 import Backheader from '../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 import LineChart from '../../components/dashboard/LineChart.vue';
 import Papa from 'papaparse';
 
-import useUserStore from '../../store/user.store.js';
-import useAppStore from '../../store/app.store.js';
+import useUserStore from '../../store/user.store.ts';
+import useAppStore from '../../store/app.store.ts';
 import { useRouter } from 'vue-router';
 
 import { orderBy } from 'lodash-es';
@@ -33,10 +34,9 @@ const pagination = reactive({
   lastPage: -1,
 });
 
-const setsHistory = ref(null);
-let exerciseDetails = reactive({});
+const setsHistory = ref<SetsHistory | null>(null);
+let exerciseDetails = reactive({} as { exercise_name?: string; category_name?: string });
 
-const getExerciseDetailsLoading = ref(null);
 const notAvailableYet = ref(false);
 const searchText = ref('');
 const showDetails = ref(false);
@@ -72,7 +72,7 @@ onMounted(async () => {
     pagination.total = Math.floor(json.pagination.total / pagination.perPage);
 
     appStore.loading = false;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
 
     if (notAvailableYet.value === true) {
@@ -105,7 +105,7 @@ const chartData = computed(() => ({
     {
       label: 'Volume',
       data: orderBy(setsHistory.value, (x) => new Date(x.created_at), ['asc']).map(
-        (x) => x.weight * x.reps,
+        (x) => (x.weight ?? 0) * (x.reps ?? 0),
       ),
       borderColor: '#47b784',
       borderWidth: 3,
@@ -114,7 +114,7 @@ const chartData = computed(() => ({
 }));
 // ----------- chart end
 
-async function getExerciseDetails(currentPage) {
+async function getExerciseDetails(currentPage?: number) {
   try {
     let url = '';
 
@@ -140,10 +140,10 @@ async function getExerciseDetails(currentPage) {
     }
 
     setsHistory.value = json.data;
-    setsHistory.value.pagination = json.pagination;
+    setsHistory.value!.pagination = json.pagination;
 
     return json;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -154,7 +154,7 @@ async function getExerciseDetails(currentPage) {
   }
 }
 
-async function exerciseTable(title, page = null) {
+async function exerciseTable(title: string, page?: number) {
   const json = await getExerciseDetails(page);
   const file = Papa.unparse(json);
   const el = document.createElement('a');
@@ -164,10 +164,10 @@ async function exerciseTable(title, page = null) {
   el.click();
 }
 
-function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
-  return Math.floor((weight / e1rm) * 100) == Infinity
+function calculateRelativeIntensity(weight: number | null, e1rm: number, nullFormat = '0') {
+  return Math.floor(((weight ?? 0) / e1rm) * 100) == Infinity
     ? nullFormat
-    : `${Math.floor((weight / e1rm) * 100)}%`;
+    : `${Math.floor(((weight ?? 0) / e1rm) * 100)}%`;
 }
 </script>
 
@@ -256,7 +256,7 @@ function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
                         type="button"
                         @click="
                           exerciseTable(
-                            `${exerciseDetails.exercise_name.split(' ').join('-')}--page-${
+                            `${exerciseDetails.exercise_name!.split(' ').join('-')}--page-${
                               pagination.currentPage
                             }`,
                             pagination.currentPage,
@@ -272,7 +272,7 @@ function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
                       <button
                         @click="
                           exerciseTable(
-                            `${exerciseDetails.exercise_name.split(' ').join('-')}--all-pages`,
+                            `${exerciseDetails.exercise_name!.split(' ').join('-')}--all-pages`,
                           )
                         "
                         class="dropdown-item btn-sm"
@@ -327,7 +327,9 @@ function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
                       <td class="align-middle text-center">{{ s.e1RM === 0 ? '-' : s.e1RM }}</td>
 
                       <!-- volume -->
-                      <td class="align-middle text-center">{{ s.reps * s.weight }}</td>
+                      <td class="align-middle text-center">
+                        {{ (s.reps ?? 0) * (s.weight ?? 0) }}
+                      </td>
 
                       <!-- session details -->
                       <td class="align-middle text-center">
@@ -389,7 +391,7 @@ function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
 
                 <!-- middle -->
                 <li
-                  v-for="(p, index) in setsHistory?.pagination?.lastPage"
+                  v-for="(_, index) in setsHistory?.pagination?.lastPage"
                   :key="`page-${index}`"
                   class="page-item"
                   :class="{ active: index + 1 === pagination?.currentPage }"

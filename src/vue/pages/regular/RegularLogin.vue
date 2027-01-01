@@ -6,7 +6,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import Login from '../../components/shared/Login.vue';
 
 export default {

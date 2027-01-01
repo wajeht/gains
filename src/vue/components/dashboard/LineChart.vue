@@ -1,9 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ChartData } from 'chart.js';
 import { Line } from 'vue-chartjs';
 
-defineProps({
-  data: { type: Object, required: true },
-});
+defineProps<{ data: ChartData<'line', (number | null)[]> }>();
 
 // The wrapper decides the size. It has to be positioned and hold nothing but the canvas.
 const options = { maintainAspectRatio: false };

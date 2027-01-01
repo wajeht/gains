@@ -1,22 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import { calculateE1RM, calculateWeight, roundToStep } from '@utils/helpers.js';
-import useAppStore from '../../../../store/app.store.js';
+import { calculateE1RM, calculateWeight, roundToStep } from '@utils/helpers.ts';
+import useAppStore from '../../../../store/app.store.ts';
 
 const appStore = useAppStore();
 
-const weight = ref(null);
-const reps = ref(null);
-const rpe = ref(null);
-const target_reps = ref(null);
-const target_rpe = ref(null);
-const result = ref(null);
+const weight = ref<number | null>(null);
+const reps = ref<number | null>(null);
+const rpe = ref<number | null>(null);
+const target_reps = ref<number | null>(null);
+const target_rpe = ref<number | null>(null);
+const result = ref<number | null>(null);
 
 function calculate() {
-  const e1RM = calculateE1RM(weight.value, rpe.value, reps.value);
+  const e1RM = calculateE1RM(weight.value!, rpe.value, reps.value!);
   const step = appStore.unit.toggle ? 5 : 2.5;
-  result.value = roundToStep(calculateWeight(e1RM, target_rpe.value, target_reps.value), step);
+  result.value = roundToStep(calculateWeight(e1RM, target_rpe.value, target_reps.value!), step);
 }
 </script>
 

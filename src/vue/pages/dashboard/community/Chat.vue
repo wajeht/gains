@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { Conversation } from '../../../types.ts';
 import { reactive, onMounted } from 'vue';
 import Backheader from '../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
-import useUserStore from '../../../store/user.store';
-import useAppStore from '../../../store/app.store';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 dayjs.extend(relativeTime);
 
@@ -15,7 +16,7 @@ const appStore = useAppStore();
 
 const states = reactive({
   alert: { type: '', msg: '' },
-  conversations: [],
+  conversations: [] as Conversation[],
 });
 
 onMounted(async () => {
@@ -37,7 +38,7 @@ async function getConversations() {
     }
 
     states.conversations = json.data;
-  } catch (e) {
+  } catch (e: any) {
     states.alert.type = 'danger';
     states.alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   }

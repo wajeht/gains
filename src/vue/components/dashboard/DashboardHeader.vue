@@ -1,12 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import useUserStore from '../../store/user.store';
+import useUserStore from '../../store/user.store.ts';
 const userStore = useUserStore();
 const route = useRoute();
 const router = useRouter();
 
-const searchInput = ref(route.query.q ?? '');
+const searchInput = ref(String(route.query.q ?? ''));
 
 function search() {
   const q = searchInput.value.trim();

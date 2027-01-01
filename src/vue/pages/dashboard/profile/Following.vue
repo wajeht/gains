@@ -1,9 +1,10 @@
-<script setup>
+<script setup lang="ts">
+import type { Follows } from '../../../types.ts';
 import { reactive, onMounted, computed } from 'vue';
 import Backheader from '../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style';
-import useUserStore from '../../../store/user.store';
-import useAppStore from '../../../store/app.store';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 import { useRoute } from 'vue-router';
 
 const props = defineProps({
@@ -24,9 +25,9 @@ const states = reactive({
     { id: 1, label: 'Followings' },
     { id: 2, label: 'Followers' },
   ],
-  user: {},
+  user: {} as Follows,
   currentLink: 'Followings',
-  loadingUserId: null,
+  loadingUserId: null as number | null,
 });
 
 onMounted(async () => {
@@ -66,14 +67,14 @@ async function getMyFollowers() {
       throw json.errors || json.message;
     }
     states.user = json.data[0].user;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   }
 }
 
-async function toggleFollow(userId) {
+async function toggleFollow(userId: number) {
   try {
     states.loadingUserId = userId;
 
@@ -88,7 +89,7 @@ async function toggleFollow(userId) {
 
     // Refresh the list
     await getMyFollowers();
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   } finally {
@@ -96,7 +97,7 @@ async function toggleFollow(userId) {
   }
 }
 
-async function removeFollower(userId) {
+async function removeFollower(userId: number) {
   try {
     states.loadingUserId = userId;
 
@@ -113,7 +114,7 @@ async function removeFollower(userId) {
 
     // Refresh the list
     await getMyFollowers();
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   } finally {
@@ -121,11 +122,11 @@ async function removeFollower(userId) {
   }
 }
 
-const computedCurrentLinkClass = (link) => {
+const computedCurrentLinkClass = (link: { label: string }) => {
   return states.currentLink === link.label ? 'bg-white border' : 'text-muted';
 };
 
-function setActive(link) {
+function setActive(link: { label: string }) {
   states.currentLink = link.label;
 }
 </script>

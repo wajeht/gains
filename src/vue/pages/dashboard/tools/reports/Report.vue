@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { ReportRow } from '../../../../types.ts';
 import { ref, onMounted, reactive } from 'vue';
 import dayjs from 'dayjs';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../../../store/app.store.js';
-import useUserStore from '../../../../store/user.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../../../store/app.store.ts';
+import useUserStore from '../../../../store/user.store.ts';
 
 const props = defineProps({
   report: String,
@@ -13,9 +14,16 @@ const props = defineProps({
 const appStore = useAppStore();
 const userStore = useUserStore();
 
-const weight = (value) => `${value} ${appStore.unitLabel}`;
+const weight = (value: number) => `${value} ${appStore.unitLabel}`;
 
-const REPORTS = {
+interface ReportPage {
+  title: string;
+  description: string;
+  empty: string;
+  columns: [name: string, value: (row: ReportRow) => string | number][];
+}
+
+const REPORTS: Record<string, ReportPage> = {
   'average-intensity': {
     title: 'Average Intensity',
     description:
@@ -51,9 +59,9 @@ const REPORTS = {
   },
 };
 
-const { title, description, empty, columns } = REPORTS[props.report];
+const { title, description, empty, columns } = REPORTS[props.report!];
 
-const rows = ref([]);
+const rows = ref<ReportRow[]>([]);
 const alert = reactive({ type: '', msg: '' });
 
 onMounted(async () => {
@@ -76,7 +84,7 @@ async function getReport() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');

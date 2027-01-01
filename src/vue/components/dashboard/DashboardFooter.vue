@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { useRoute } from 'vue-router';
-import useAppStore from '../../store/app.store.js';
-import useUserStore from '../../store/user.store';
+import useAppStore from '../../store/app.store.ts';
+import useUserStore from '../../store/user.store.ts';
 
 const userStore = useUserStore();
 const appStore = useAppStore();

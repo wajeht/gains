@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import dayjs from 'dayjs';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import { reactive, onMounted, ref, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import useUserStore from '../../../../store/user.store.js';
-import useAppStore from '../../../../store/app.store.js';
+import useUserStore from '../../../../store/user.store.ts';
+import useAppStore from '../../../../store/app.store.ts';
 import { pickBy } from 'lodash-es';
 
 const userStore = useUserStore();
@@ -15,9 +15,9 @@ const route = useRoute();
 const edit_personal_info = ref(true);
 
 const first_name = ref('');
-const first_name_ref = ref(null);
+const first_name_ref = ref<HTMLInputElement | null>(null);
 const last_name = ref('');
-const birth_date = ref('');
+const birth_date = ref<string | null>('');
 const weight = ref('');
 const bio = ref('');
 
@@ -49,7 +49,7 @@ onMounted(async () => {
   if (route.query.edit_personal_info === 'true') {
     edit_personal_info.value = false;
     nextTick(() => {
-      first_name_ref.value.focus();
+      first_name_ref.value?.focus();
     });
   }
 });
@@ -72,9 +72,7 @@ async function updatePersonalInformation() {
     const json = await res.json();
 
     // update user info in user store
-    for (const u in validUser) {
-      userStore.user[u] = validUser[u];
-    }
+    Object.assign(userStore.user, validUser);
     if (res.status >= 500) {
       throw new Error(
         'The server encountered an internal error or misconfiguration and was unable to complete your request. Please try again later!',
@@ -94,7 +92,7 @@ async function updatePersonalInformation() {
     edit_personal_info.value = true;
 
     window.scrollTo(0, 0);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');

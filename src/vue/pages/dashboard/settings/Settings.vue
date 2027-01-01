@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import DashboardHeader from '../../../components/dashboard/DashboardHeader.vue';
-import useAppStore from '../../../store/app.store.js';
-import useUserSore from '../../../store/user.store.js';
-import api from '@utils/fetch-with-style.js';
+import useAppStore from '../../../store/app.store.ts';
+import useUserSore from '../../../store/user.store.ts';
+import api from '@utils/fetch-with-style.ts';
 import LogoutButton from '../../../components/dashboard/LogoutButton.vue';
 
 import { ref, reactive } from 'vue';
@@ -44,7 +44,7 @@ async function deleteAllDataOfAUser() {
 
     alert.type = 'success';
     alert.msg = 'All user training data has been deleted!';
-  } catch (e) {
+  } catch (e: any) {
     clearAndDismissModal('delete-all-data-of-a-user');
     deleteAllDataOfAUserLoading.value = false;
     appStore.loading = false;
@@ -81,7 +81,7 @@ async function downloadUserData() {
 
     alert.type = 'success';
     alert.msg = 'Request has been sent successfully. We will email you after processing the data!';
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     downloadUserDataLoading.value = false;
     alert.type = 'danger';
@@ -94,8 +94,8 @@ async function downloadUserData() {
   }
 }
 
-function clearAndDismissModal(modalId) {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(modalId));
+function clearAndDismissModal(modalId: string) {
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(modalId)!);
   modal.hide();
 }
 
@@ -125,7 +125,7 @@ async function refreshDatabaseIndexes() {
     alert.msg = 'All indexes have been refreshed';
 
     window.scrollTo(0, 0);
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     refreshDatabaseIndexesLoading.value = false;
     alert.type = 'danger';

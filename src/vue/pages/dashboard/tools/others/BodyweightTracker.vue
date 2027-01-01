@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, VariablesDetails } from '../../../../types.ts';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useUserStore from '../../../../store/user.store.js';
-import useAppStore from '../../../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../../store/user.store.ts';
+import useAppStore from '../../../../store/app.store.ts';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import LineChart from '../../../../components/dashboard/LineChart.vue';
@@ -14,10 +15,10 @@ const appStore = useAppStore();
 
 const alert = reactive({ msg: '', type: '' });
 
-const bodyweight = ref([]);
-const pagination = ref({});
-const bodyweightInput = ref(null);
-const bodyweightCheckbox = ref([]);
+const bodyweight = ref<VariablesDetails[]>([]);
+const pagination = ref<Partial<PageInfo>>({});
+const bodyweightInput = ref<number | null>(null);
+const bodyweightCheckbox = ref<number[]>([]);
 const checkBodyweightCheckbox = ref(false);
 
 const logABodyWeightLoading = ref(false);
@@ -48,7 +49,11 @@ async function downloadTable({
   title,
   currentPage = pagination.value.currentPage,
   perPage = 999999999999999,
-} = {}) {
+}: {
+  title: string;
+  currentPage?: number;
+  perPage?: number;
+}) {
   const json = await getAllBodyWeightOfAUser({
     download: true,
     currentPage,
@@ -97,7 +102,7 @@ async function getAllBodyWeightOfAUser({ perPage = 25, currentPage = 1, download
     pagination.value = json.pagination || {};
 
     appStore.loading = false;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -149,7 +154,7 @@ async function deleteABodyWeight() {
     alert.msg = `Bodyweight ID (s) ${bodyweightCheckbox.value} were removed!`;
 
     bodyweightCheckbox.value = [];
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     clearDataAndDismissDeleteABodyWeight();
     deleteABodyWeightLoading.value = false;
@@ -192,7 +197,7 @@ async function logABodyWeight() {
 
     bodyweight.value.unshift(json.data[0]);
     bodyweightInput.value = null;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     logABodyWeightLoading.value = false;
     bodyweightInput.value = null;
@@ -209,12 +214,14 @@ async function logABodyWeight() {
 // dismiss models
 
 function clearDataAndDismissLogABodyWeight() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-bodyweight`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-bodyweight`)!);
   modal.hide();
 }
 
 function clearDataAndDismissDeleteABodyWeight() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`delete-a-bodyweight`));
+  const modal = bootstrap.Modal.getOrCreateInstance(
+    document.getElementById(`delete-a-bodyweight`)!,
+  );
   modal.hide();
 }
 
@@ -408,7 +415,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getAllBodyWeightOfAUser({ currentPage: pagination?.currentPage - 1 })"
+                      @click="getAllBodyWeightOfAUser({ currentPage: pagination.currentPage! - 1 })"
                       href="#"
                       class="page-link"
                       >Previous</a
@@ -417,7 +424,7 @@ const chartData = computed(() => ({
 
                   <!-- middle -->
                   <li
-                    v-for="(p, index) in pagination?.lastPage"
+                    v-for="(_, index) in pagination?.lastPage"
                     :key="`page-${index}`"
                     class="page-item"
                     :class="{ active: index + 1 === pagination?.currentPage }"
@@ -439,7 +446,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getAllBodyWeightOfAUser({ currentPage: pagination?.currentPage + 1 })"
+                      @click="getAllBodyWeightOfAUser({ currentPage: pagination.currentPage! + 1 })"
                       class="page-link"
                       href="#"
                       >Next</a

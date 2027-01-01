@@ -1,20 +1,21 @@
-<script setup>
-import { capitalizeAWord } from '@utils/helpers.js';
-import api from '@utils/fetch-with-style.js';
+<script setup lang="ts">
+import type { ExerciseCategory, NewExercise } from '../../../types.ts';
+import { capitalizeAWord } from '@utils/helpers.ts';
+import api from '@utils/fetch-with-style.ts';
 import ExercisesCategoriesBlocksNav from '../../../components/shared/ExercisesCategoriesBlocksNav.vue';
 import { ref, reactive, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import useUserStore from '../../../store/user.store.js';
-import useAppStore from '../../../store/app.store.js';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 const userStore = useUserStore();
 const appStore = useAppStore();
 const route = useRoute();
 const router = useRouter();
 
-const exercises = ref([]);
-const categories = ref([]);
+const exercises = ref<NewExercise[]>([]);
+const categories = ref<ExerciseCategory[]>([]);
 
 const name = ref('');
 const exercise_category_id = ref('');
@@ -31,7 +32,7 @@ onMounted(() => {
   const model = route.query.model;
   if (model === 'true') {
     const x = document.getElementById(`add-a-exercise`);
-    x.click();
+    x?.click();
   }
 });
 
@@ -46,12 +47,12 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-  document.body.appendChild(document.getElementById(`add-a-exercise`));
+  document.body.appendChild(document.getElementById(`add-a-exercise`)!);
 });
 
 onMounted(() => {
-  const back = router.options.history.state.back ?? '/dashboard/sessions';
-  previousPageName.value = capitalizeAWord(back.split('/').pop());
+  const back = (router.options.history.state.back as string | null) ?? '/dashboard/sessions';
+  previousPageName.value = capitalizeAWord(back.split('/').pop()!);
 });
 
 async function getUserExercise() {
@@ -78,7 +79,7 @@ async function getUserExercise() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false;
     alert.type = 'danger';
@@ -115,7 +116,7 @@ async function getUserExerciseCategories() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false;
     alert.type = 'danger';
@@ -173,7 +174,7 @@ async function addAExercise() {
     clearDataAndDismissModal();
 
     loading.value = false;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -193,7 +194,7 @@ function clearDataAndDismissModal() {
   exercise_category_id.value = '';
   user_id.value = userStore.user.id;
 
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-exercise`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-exercise`)!);
   modal.hide();
 }
 </script>

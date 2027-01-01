@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import useUserStore from '../../../../store/user.store.js';
+import useUserStore from '../../../../store/user.store.ts';
 
 const userStore = useUserStore();
 
@@ -45,7 +45,7 @@ async function deleteAccount() {
     clearAndDismissDeleteAccountModal();
     deleteAccountLoading.value = false;
     userStore.logout();
-  } catch (e) {
+  } catch (e: any) {
     clearAndDismissDeleteAccountModal();
     deleteAccountLoading.value = false;
     alert.type = 'danger';
@@ -59,7 +59,7 @@ async function deleteAccount() {
 }
 
 function clearAndDismissDeleteAccountModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-account'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-account')!);
   modal.hide();
 }
 </script>

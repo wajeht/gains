@@ -4,7 +4,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import Privacy from '../../components/shared/Privacy.vue';
 export default {
   components: {

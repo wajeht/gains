@@ -1,12 +1,19 @@
-<script setup>
+<script setup lang="ts">
+import type {
+  Exercise,
+  ExerciseCategory,
+  ExerciseGroup,
+  LogDetails,
+  SessionDetails,
+} from '../../types.ts';
 // components
 import SessionDetailsHeader from '../../components/dashboard/headers/SessionDetailsHeader.vue';
 import Loading from '../../components/dashboard/Loading.vue';
 import InsideLoading from '../shared/InsideLoading.vue';
 
 // helpers
-import api from '@utils/fetch-with-style.js';
-import { calculateE1RM, gainsCurrentDateTime, filesize } from '@utils/helpers.js';
+import api from '@utils/fetch-with-style.ts';
+import { calculateE1RM, gainsCurrentDateTime, filesize } from '@utils/helpers.ts';
 
 // nodejs
 import dayjs from 'dayjs';
@@ -20,8 +27,8 @@ import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 // stores
-import useUserStore from '../../store/user.store.js';
-import useAppStore from '../../store/app.store.js';
+import useUserStore from '../../store/user.store.ts';
+import useAppStore from '../../store/app.store.ts';
 
 // vue use
 const route = useRoute();
@@ -43,40 +50,40 @@ const alert = reactive({
 const loading = ref(false);
 const today = dayjs().format('YYYY/MM/DD');
 // eslint-disable-next-line vue/no-dupe-keys
-const sid = ref(null);
-const currentSessionDetails = reactive({});
+const sid = ref<string | null>(null);
+const currentSessionDetails = reactive({} as SessionDetails);
 
 const getExercisesReadyLoading = ref(false);
 
-const chooseExercises = ref([]);
-const chooseCategories = ref([]);
-const chooseExerciseCategoryId = ref(null);
-const chooseExerciseId = ref(null);
+const chooseExercises = ref<Exercise[]>([]);
+const chooseCategories = ref<ExerciseCategory[]>([]);
+const chooseExerciseCategoryId = ref<number | null>(null);
+const chooseExerciseId = ref<number | null>(null);
 const addAExerciseLoading = ref(false);
 const addAExerciseNoteLoading = ref(false);
-const addAExerciseNoteLogId = ref(false);
+const addAExerciseNoteLogId = ref<number | null>(null);
 const addAExerciseShowAllExercises = ref(false);
-const addAExerciseAllExercises = ref([]);
-const addAExerciseAllExercisesChecked = ref([]);
+const addAExerciseAllExercises = ref<ExerciseGroup[]>([]);
+const addAExerciseAllExercisesChecked = ref<Exercise[]>([]);
 
 const set = reactive({
-  id: null,
-  set_index: null,
-  log_index: null,
-  log_id: null,
-  exercise_id: null,
-  user_id: null,
-  session_id: null,
-  exercise_name: null,
-  reps: null,
-  rpe: null,
-  weight: null,
-  notes: null,
+  id: null as number | null,
+  set_index: null as number | null,
+  log_index: null as number | null,
+  log_id: null as number | null,
+  exercise_id: null as number | null,
+  user_id: null as number | null,
+  session_id: null as number | null,
+  exercise_name: null as string | null,
+  reps: null as number | null,
+  rpe: null as number | null,
+  weight: null as number | null,
+  notes: null as string | null,
 });
 const addASetLoading = ref(false);
-const addASetExerciseId = ref(null);
-const addASetExerciseIndex = ref(null);
-const addASetLogId = ref(null);
+const addASetExerciseId = ref<number | null>(null);
+const addASetExerciseIndex = ref<number | null>(null);
+const addASetLogId = ref<number | null>(null);
 const addASetEnableDisableOtherFields = ref(false);
 
 const modifyASetEnableDisableOtherFields = ref(false);
@@ -90,21 +97,21 @@ const deleteCurrentSessionLoading = ref(false);
 
 const tagName = ref('');
 const addATagLoading = ref(false);
-const addATagLogIndex = ref(null);
-const addATagLogId = ref(null);
+const addATagLogIndex = ref<number | null>(null);
+const addATagLogId = ref<number | null>(null);
 
 const uploadAVideoLoading = ref(false);
-const uploadAVideoLogId = ref(null);
-const uploadAVideoLogIndex = ref(null);
-const uploadAVideoExerciseName = ref(null);
-const video = ref(null);
-const videoPreview = ref(null);
+const uploadAVideoLogId = ref<number | null>(null);
+const uploadAVideoLogIndex = ref<number | null>(null);
+const uploadAVideoExerciseName = ref<string | null>(null);
+const video = ref<HTMLInputElement | null>(null);
+const videoPreview = ref<HTMLVideoElement | null>(null);
 const videoPreviewFileExist = ref(false);
 const videoFileSize = ref(0);
 
 const deleteALogLoading = ref(false);
-const deleteALogLogObject = ref(null);
-const deleteALogLogIndex = ref(null);
+const deleteALogLogObject = ref<LogDetails | null>(null);
+const deleteALogLogIndex = ref<number | null>(null);
 
 // watches
 //  update exercise db as changes in categories
@@ -118,7 +125,7 @@ onMounted(async () => {
   appStore.loading = true;
 
   // initialized current session details on load
-  sid.value = route.params.sid;
+  sid.value = String(route.params.sid);
   const s = await getCurrentSessionDetails();
   Object.assign(currentSessionDetails, s);
   currentSessionDetails.logs = s.logs || [];
@@ -163,7 +170,7 @@ async function getCurrentSessionDetails() {
     const [result] = json.data;
 
     return result;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -195,7 +202,7 @@ async function getUserExerciseCategories() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false;
     alert.type = 'danger';
@@ -208,7 +215,7 @@ async function getUserExerciseCategories() {
   }
 }
 
-async function getUserExerciseByCategoryId(ecid) {
+async function getUserExerciseByCategoryId(ecid: number | null) {
   try {
     const res = await api.get(`/api/v1/exercises?exercise_category_id=${ecid}`);
     const json = await res.json();
@@ -228,7 +235,7 @@ async function getUserExerciseByCategoryId(ecid) {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -240,7 +247,7 @@ async function getUserExerciseByCategoryId(ecid) {
   }
 }
 
-async function getUserExerciseDetails(eid) {
+async function getUserExerciseDetails(eid: number | null) {
   try {
     const res = await api.get(`/api/v1/exercises/${eid}`);
     const json = await res.json();
@@ -260,7 +267,7 @@ async function getUserExerciseDetails(eid) {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -272,7 +279,7 @@ async function getUserExerciseDetails(eid) {
   }
 }
 
-const hideOrCollapsedAllLogsState = ref(null);
+const hideOrCollapsedAllLogsState = ref<boolean | null>(null);
 function hideOrCollapsedAllLogs() {
   // if it was a done session, topically everything has collapsed
   const isDone = currentSessionDetails.logs.every((log) => log.collapsed == false);
@@ -298,14 +305,14 @@ function hideOrCollapsedAllLogs() {
   hideOrCollapsedAllLogsState.value = false;
 }
 
-function updateNewSessionName(recieved) {
+function updateNewSessionName(recieved: { value: string }) {
   currentSessionDetails.name = recieved.value;
 }
 
-function calculateRelativeIntensity(weight, e1rm, nullFormat = '0') {
-  return Math.floor((weight / e1rm) * 100) == Infinity
+function calculateRelativeIntensity(weight: number | null, e1rm: number, nullFormat = '0') {
+  return Math.floor(((weight ?? 0) / e1rm) * 100) == Infinity
     ? nullFormat
-    : `${Math.floor((weight / e1rm) * 100)}%`;
+    : `${Math.floor(((weight ?? 0) / e1rm) * 100)}%`;
 }
 
 // -------------- CRUD ---------------
@@ -333,16 +340,16 @@ async function addATag() {
       }
     }
 
-    if (currentSessionDetails.logs[addATagLogIndex.value].tags) {
-      currentSessionDetails.logs[addATagLogIndex.value].tags.push(json.data[0]);
+    if (currentSessionDetails.logs[addATagLogIndex.value!].tags) {
+      currentSessionDetails.logs[addATagLogIndex.value!].tags.push(json.data[0]);
     } else {
-      currentSessionDetails.logs[addATagLogIndex.value].tags = [];
-      currentSessionDetails.logs[addATagLogIndex.value].tags.push(json.data[0]);
+      currentSessionDetails.logs[addATagLogIndex.value!].tags = [];
+      currentSessionDetails.logs[addATagLogIndex.value!].tags.push(json.data[0]);
     }
 
     addATagLoading.value = false;
     clearDataAndDismissAddATagModal();
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     addATagLoading.value = false;
     clearDataAndDismissAddATagModal();
@@ -358,11 +365,11 @@ async function addATag() {
 
 function clearDataAndDismissAddATagModal() {
   tagName.value = '';
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-tag`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-tag`)!);
   modal.hide();
 }
 
-async function copyPreviousSet(currentLogIndex) {
+async function copyPreviousSet(currentLogIndex: number) {
   try {
     const length = currentSessionDetails.logs[currentLogIndex].sets.length - 1;
     const previousSet = currentSessionDetails.logs[currentLogIndex].sets[length];
@@ -389,7 +396,7 @@ async function copyPreviousSet(currentLogIndex) {
 
     currentSessionDetails.logs[currentLogIndex].sets.push(json.data[0]);
     currentSessionDetails.logs[currentLogIndex].duplicateSetLoading = false;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -427,7 +434,7 @@ async function getAllUserExercises() {
     }
 
     addAExerciseAllExercises.value = json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -465,7 +472,7 @@ async function addAExercise() {
       addAExerciseLoading.value = false;
       clearDataAndDismissAddAExerciseModal();
 
-      json.data.forEach((log) => {
+      json.data.forEach((log: LogDetails) => {
         log.sets = [];
         log.videos = [];
         // log.collapsed = true;
@@ -507,7 +514,7 @@ async function addAExercise() {
 
       currentSessionDetails.logs.push(temp);
     }
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     addAExerciseLoading.value = false;
     clearDataAndDismissAddAExerciseModal();
@@ -523,7 +530,7 @@ async function addAExercise() {
 
 function clearDataAndDismissAddAExerciseModal() {
   addAExerciseAllExercisesChecked.value = [];
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-exercise`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-exercise`)!);
   modal.hide();
   window.setTimeout(() => {
     addAExerciseShowAllExercises.value = false;
@@ -570,8 +577,8 @@ async function handleAddASet() {
     addASetLoading.value = false;
     clearDataAndDismissAddASetModal();
 
-    currentSessionDetails.logs[addASetExerciseIndex.value].sets.push(json.data[0]);
-  } catch (e) {
+    currentSessionDetails.logs[addASetExerciseIndex.value!].sets.push(json.data[0]);
+  } catch (e: any) {
     loading.value = false;
     addASetLoading.value = false;
     clearDataAndDismissAddASetModal();
@@ -586,12 +593,12 @@ async function handleAddASet() {
 }
 
 function clearDataAndDismissAddASetModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-set`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-set`)!);
   modal.hide();
 }
 
 function clearDataAndDismissModifyASetModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`modify-a-set`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`modify-a-set`)!);
   modal.hide();
 }
 
@@ -630,13 +637,14 @@ async function modifyASet() {
 
     clearDataAndDismissModifyASetModal();
     modifyASetLoading.value = false;
-    const current = currentSessionDetails.logs[set.log_index].sets[set.set_index];
+    const current: Record<string, any> =
+      currentSessionDetails.logs[set.log_index!].sets[set.set_index!];
 
     // update realtime sets
     for (let i in current) {
       current[i] = validModifyData[i];
     }
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     modifyASetLoading.value = false;
     clearDataAndDismissModifyASetModal();
@@ -660,9 +668,7 @@ async function deleteASet() {
       session_id: set.session_id,
     };
 
-    const validSetData = pickBy(setData, (value, _key) => !value.id);
-
-    const res = await api.delete(`/api/v1/sets/${setData.id}`, validSetData);
+    const res = await api.delete(`/api/v1/sets/${setData.id}`, setData);
     const json = await res.json();
     if (res.status >= 500) {
       throw new Error(
@@ -680,12 +686,12 @@ async function deleteASet() {
     deleteASetLoading.value = false;
 
     // remove from dom
-    currentSessionDetails.logs[set.log_index].sets = currentSessionDetails.logs[
-      set.log_index
-    ].sets.filter((s, i) => i != set.set_index);
+    currentSessionDetails.logs[set.log_index!].sets = currentSessionDetails.logs[
+      set.log_index!
+    ].sets.filter((_s, i) => i != set.set_index);
 
     clearDataAndDismissModifyASetModal();
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     deleteASetLoading.value = false;
     clearDataAndDismissModifyASetModal();
@@ -702,7 +708,7 @@ async function deleteASet() {
 function clearDataAndDismissCompleteCurrentSessionModal() {
   currentSessionDetails.end_date = null;
   const modal = bootstrap.Modal.getOrCreateInstance(
-    document.getElementById(`complete-current-session`),
+    document.getElementById(`complete-current-session`)!,
   );
   modal.hide();
 }
@@ -711,7 +717,7 @@ async function handleCompleteCurrentSession() {
   try {
     // set end time and user id
     currentSessionDetails.end_date = currentSessionDetails.end_date || gainsCurrentDateTime();
-    currentSessionDetails.user_id = userStore.user.id;
+    currentSessionDetails.user_id = userStore.user.id!;
     completeCurrentSessionLoading.value = true;
 
     // filter valid data (don't include start_date - only completing session)
@@ -750,7 +756,7 @@ async function handleCompleteCurrentSession() {
     clearDataAndDismissCompleteCurrentSessionModal();
 
     router.push('/dashboard/sessions');
-  } catch (e) {
+  } catch (e: any) {
     completeCurrentSessionLoading.value = false;
     clearDataAndDismissCompleteCurrentSessionModal();
     alert.type = 'danger';
@@ -796,8 +802,8 @@ async function handleAddAExerciseNote() {
     clearDataAndDismissAddAExerciseNoteModal();
     addAExerciseNoteLoading.value = false;
 
-    currentSessionDetails.logs[addASetExerciseIndex.value].notes = json.data[0].notes;
-  } catch (e) {
+    currentSessionDetails.logs[addASetExerciseIndex.value!].notes = json.data[0].notes;
+  } catch (e: any) {
     addAExerciseNoteLoading.value = false;
     clearDataAndDismissAddAExerciseNoteModal();
     alert.type = 'danger';
@@ -811,7 +817,7 @@ async function handleAddAExerciseNote() {
 }
 
 function clearDataAndDismissAddAExerciseNoteModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-note`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-note`)!);
   modal.hide();
 }
 
@@ -841,7 +847,7 @@ async function handleDeleteSession() {
 
     router.push('/dashboard/sessions');
     appStore.showToast(`SessionID: ${json.data[0].id} has been deleted!`);
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -855,14 +861,14 @@ async function handleDeleteSession() {
 
 function clearDataAndDismissDeleteSessionModal() {
   const modal = bootstrap.Modal.getOrCreateInstance(
-    document.getElementById('delete-current-session'),
+    document.getElementById('delete-current-session')!,
   );
   modal.hide();
 }
 
 function previewVideoUpload() {
   videoPreviewFileExist.value = true;
-  const file = video.value.files[0];
+  const file = video.value!.files![0];
 
   videoFileSize.value = file.size;
 
@@ -870,7 +876,7 @@ function previewVideoUpload() {
   reader.readAsDataURL(file);
   reader.addEventListener('load', function () {
     // preview.src = reader.result;
-    videoPreview.value.src = reader.result;
+    videoPreview.value!.src = String(reader.result);
   });
 }
 
@@ -881,17 +887,17 @@ function connectYouTube() {
 
 async function uploadAVideo() {
   try {
-    if (video.value.files.length === 0) {
+    if (video.value!.files!.length === 0) {
       throw new Error('Please choose a video to upload!');
     }
 
     uploadAVideoLoading.value = true;
-    const file = video.value.files[0];
+    const file = video.value!.files![0];
 
     let formData = new FormData();
     formData.append('video', file);
-    formData.append('user_id', userStore.user.id);
-    formData.append('session_id', currentSessionDetails.session_id);
+    formData.append('user_id', String(userStore.user.id));
+    formData.append('session_id', String(currentSessionDetails.session_id));
     formData.append('exercise_name', uploadAVideoExerciseName.value || '');
 
     const data = {
@@ -903,7 +909,7 @@ async function uploadAVideo() {
     const json = await res.json();
 
     if (res.status === 403 || res.status === 401) {
-      userStore.logOut();
+      userStore.logout();
       return;
     }
     if (res.status >= 500) {
@@ -923,12 +929,12 @@ async function uploadAVideo() {
     uploadAVideoLoading.value = false;
     clearDataAndDismissUploadAVideoModal();
 
-    currentSessionDetails.logs[uploadAVideoLogIndex.value].videos = [json.data[0]];
+    currentSessionDetails.logs[uploadAVideoLogIndex.value!].videos = [json.data[0]];
 
     alert.type = 'success';
     alert.msg = 'A video has been uploaded!';
     videoPreviewFileExist.value = false;
-  } catch (e) {
+  } catch (e: any) {
     uploadAVideoLoading.value = false;
     clearDataAndDismissUploadAVideoModal();
     // the user may have taken the access to YouTube away
@@ -947,11 +953,11 @@ function clearDataAndDismissUploadAVideoModal() {
   videoPreviewFileExist.value = false;
   uploadAVideoLoading.value = false;
   videoFileSize.value = 0;
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('upload-a-video'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('upload-a-video')!);
   modal.hide();
 }
 
-async function updateLogVisibility(log_id, state) {
+async function updateLogVisibility(log_id: number, state: boolean) {
   try {
     const res = await api.patch(`/api/v1/logs/${log_id}/update-private-state`, {
       private: state,
@@ -972,7 +978,7 @@ async function updateLogVisibility(log_id, state) {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -987,7 +993,7 @@ async function deleteALog() {
   try {
     deleteALogLoading.value = true;
 
-    const res = await api.delete(`/api/v1/logs/${deleteALogLogObject.value.id}`);
+    const res = await api.delete(`/api/v1/logs/${deleteALogLogObject.value!.id}`);
     const json = await res.json();
     if (res.status >= 500) {
       throw new Error(
@@ -1006,12 +1012,12 @@ async function deleteALog() {
     deleteALogLoading.value = false;
 
     currentSessionDetails.logs = currentSessionDetails.logs.filter(
-      (log, _index) => log.id != deleteALogLogObject.value.id,
+      (log, _index) => log.id != deleteALogLogObject.value!.id,
     );
 
     alert.type = 'success';
-    alert.msg = `Log for ${deleteALogLogObject.value.name} has been deleted!`;
-  } catch (e) {
+    alert.msg = `Log for ${deleteALogLogObject.value!.name} has been deleted!`;
+  } catch (e: any) {
     clearAndDismissDeleteALogModal();
     deleteALogLoading.value = false;
     loading.value = false;
@@ -1026,7 +1032,7 @@ async function deleteALog() {
 }
 
 function clearAndDismissDeleteALogModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-log'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-log')!);
   modal.hide();
 }
 </script>
@@ -1063,12 +1069,12 @@ function clearAndDismissDeleteALogModal() {
                   'bg-gray': currentSessionDetails.session_rpe === null,
 
                   'bg-success':
-                    currentSessionDetails.session_rpe >= 1 &&
-                    currentSessionDetails.session_rpe <= 7.5,
+                    (currentSessionDetails.session_rpe ?? 0) >= 1 &&
+                    (currentSessionDetails.session_rpe ?? 0) <= 7.5,
 
                   'bg-danger':
-                    currentSessionDetails.session_rpe >= 8 &&
-                    currentSessionDetails.session_rpe <= 10,
+                    (currentSessionDetails.session_rpe ?? 0) >= 8 &&
+                    (currentSessionDetails.session_rpe ?? 0) <= 10,
                 }"
                 class="col-4 text-white rounded d-flex justify-content-center align-items-center border border-1 rounded"
               >
@@ -1141,14 +1147,6 @@ function clearAndDismissDeleteALogModal() {
                     <font-awesome-icon icon="fa-clock" class="me-1" />Start:
                     <span class="fw-light">{{
                       dayjs(currentSessionDetails.start_date).format('h:mm A')
-                    }}</span>
-                  </span>
-
-                  <!-- end time -->
-                  <span v-if="currentSessionDetails.end_time">
-                    <font-awesome-icon icon="fa-clock" class="me-1" />End:
-                    <span class="fw-light">{{
-                      dayjs(currentSessionDetails.end_time).format('h:mm A')
                     }}</span>
                   </span>
 
@@ -1237,7 +1235,7 @@ function clearAndDismissDeleteALogModal() {
         </div>
 
         <!-- exercise logs -->
-        <span v-for="(log, index) in currentSessionDetails.logs" :key="`key-${log.index}`">
+        <span v-for="(log, index) in currentSessionDetails.logs" :key="`key-${log.id}`">
           <div
             class="card p-0"
             :style="{
@@ -1284,7 +1282,7 @@ function clearAndDismissDeleteALogModal() {
                         {{
                           log.sets
                             .filter((s) => s.rpe >= 7 && s.reps <= 3)
-                            .map((s) => calculateE1RM(s.weight, s.rpe, s.reps))
+                            .map((s) => calculateE1RM(s.weight ?? 0, s.rpe, s.reps ?? 0))
                             .sort()
                             .reverse()
                             .map((cur) => (cur ? `${cur} e1rm,` : ''))[0]
@@ -1370,7 +1368,7 @@ function clearAndDismissDeleteALogModal() {
                             data-bs-toggle="modal"
                             data-bs-target="#delete-a-log"
                             type="button"
-                            :disabled="currentSessionDetails.end_date"
+                            :disabled="!!currentSessionDetails.end_date"
                           >
                             Delete
                           </button>
@@ -1462,7 +1460,7 @@ function clearAndDismissDeleteALogModal() {
                             {{
                               calculateRelativeIntensity(
                                 s.weight,
-                                calculateE1RM(s.weight, s.rpe, s.reps),
+                                calculateE1RM(s.weight ?? 0, s.rpe, s.reps ?? 0),
                                 '-',
                               )
                             }}
@@ -1472,15 +1470,15 @@ function clearAndDismissDeleteALogModal() {
                           <td class="text-center">
                             {{
                               `${
-                                s.rpe >= 7 && s.reps <= 3
-                                  ? calculateE1RM(s.weight, s.rpe, s.reps)
+                                (s.rpe ?? 0) >= 7 && (s.reps ?? 0) <= 3
+                                  ? calculateE1RM(s.weight ?? 0, s.rpe, s.reps ?? 0)
                                   : '-'
                               }`
                             }}
                           </td>
 
                           <!-- volume -->
-                          <td class="text-center">{{ s.weight * s.reps }}</td>
+                          <td class="text-center">{{ (s.weight ?? 0) * (s.reps ?? 0) }}</td>
 
                           <td
                             v-if="log.sets_notes_visibility"
@@ -1512,7 +1510,7 @@ function clearAndDismissDeleteALogModal() {
                               class="btn btn-sm p-0 m-0"
                               data-bs-toggle="modal"
                               data-bs-target="#modify-a-set"
-                              :disabled="currentSessionDetails.end_date"
+                              :disabled="!!currentSessionDetails.end_date"
                             >
                               <i class="bi bi-pencil-square"></i>
                             </button>
@@ -1548,7 +1546,7 @@ function clearAndDismissDeleteALogModal() {
                       class="btn btn-sm btn-outline-dark"
                       data-bs-toggle="modal"
                       data-bs-target="#add-a-set"
-                      :disabled="currentSessionDetails.end_date"
+                      :disabled="!!currentSessionDetails.end_date"
                     >
                       <i class="bi bi-plus-circle"></i>
                     </button>
@@ -1562,7 +1560,7 @@ function clearAndDismissDeleteALogModal() {
                       class="btn btn-sm btn-outline-dark"
                       :disabled="
                         log.sets?.length === 0 ||
-                        currentSessionDetails.end_date ||
+                        !!currentSessionDetails.end_date ||
                         log?.duplicateSetLoading
                       "
                     >
@@ -1591,7 +1589,7 @@ function clearAndDismissDeleteALogModal() {
                       class="btn btn-sm btn-outline-dark"
                       data-bs-toggle="modal"
                       data-bs-target="#add-a-note"
-                      :disabled="currentSessionDetails.end_date"
+                      :disabled="!!currentSessionDetails.end_date"
                     >
                       <i class="bi bi-pencil-square"></i>
                     </button>
@@ -1611,7 +1609,7 @@ function clearAndDismissDeleteALogModal() {
                       class="btn btn-sm btn-outline-dark"
                       data-bs-toggle="modal"
                       data-bs-target="#upload-a-video"
-                      :disabled="log.videos?.length || currentSessionDetails.end_date"
+                      :disabled="!!log.videos?.length || !!currentSessionDetails.end_date"
                     >
                       <i class="bi bi-play-circle"></i>
                     </button>
@@ -1631,7 +1629,7 @@ function clearAndDismissDeleteALogModal() {
                       class="btn btn-sm btn-outline-dark"
                       data-bs-toggle="modal"
                       data-bs-target="#add-a-tag"
-                      :disabled="currentSessionDetails.end_date"
+                      :disabled="!!currentSessionDetails.end_date"
                     >
                       <i class="bi bi-tags"></i>
                     </button>
@@ -1673,7 +1671,7 @@ function clearAndDismissDeleteALogModal() {
             class="btn btn-dark w-100"
             data-bs-toggle="modal"
             data-bs-target="#add-a-exercise"
-            :disabled="loading || currentSessionDetails.end_date"
+            :disabled="loading || !!currentSessionDetails.end_date"
           >
             Add a exercise
           </button>
@@ -2445,7 +2443,7 @@ function clearAndDismissDeleteALogModal() {
             :disabled="
               completeCurrentSessionLoading ||
               currentSessionDetails.session_rpe === null ||
-              currentSessionDetails.end_date?.length === 0
+              currentSessionDetails.end_date === ''
             "
           >
             <div
@@ -2479,7 +2477,7 @@ function clearAndDismissDeleteALogModal() {
         <div class="modal-header">
           <h5 class="modal-title">
             <span> Add a set for </span>
-            <span class="fw-light">{{ set.exercise_name }}</span>
+            <span class="fw-light">{{ uploadAVideoExerciseName }}</span>
           </h5>
           <button
             type="button"
@@ -2623,7 +2621,7 @@ function clearAndDismissDeleteALogModal() {
         <div class="modal-header">
           <h5 class="modal-title">
             <span> Modify set id {{ set.id }} for </span>
-            <span class="fw-light">{{ set.exercise_name }}</span>
+            <span class="fw-light">{{ uploadAVideoExerciseName }}</span>
           </h5>
           <button
             @click="clearDataAndDismissModifyASetModal()"
@@ -2789,7 +2787,7 @@ function clearAndDismissDeleteALogModal() {
         <div class="modal-header">
           <h5 class="modal-title">
             <span> Upload a video for </span>
-            <span class="fw-light">{{ set.exercise_name }}</span>
+            <span class="fw-light">{{ uploadAVideoExerciseName }}</span>
           </h5>
           <button
             @click="clearDataAndDismissUploadAVideoModal()"
@@ -2835,7 +2833,7 @@ function clearAndDismissDeleteALogModal() {
             />
 
             <div
-              @click="$refs.video.click()"
+              @click="video?.click()"
               class="alert d-flex flex-column gap-1 m-0 p-0 py-3 my-1"
               :class="{
                 'alert-danger': videoFileSize > 10000000,

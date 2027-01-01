@@ -15,7 +15,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import Terms from '../../../../components/shared/Terms.vue';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
 export default {

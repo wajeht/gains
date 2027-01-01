@@ -1,9 +1,10 @@
-<script setup>
-import { reactive, onMounted, onUnmounted, ref, computed } from 'vue';
+<script setup lang="ts">
+import type { SessionDetails, UserProfile } from '../../../types.ts';
+import { reactive, onMounted, onUnmounted, ref } from 'vue';
 import Backheader from '../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style';
-import useUserStore from '../../../store/user.store';
-import useAppStore from '../../../store/app.store';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 import { useRouter } from 'vue-router';
 
 const props = defineProps({
@@ -16,7 +17,7 @@ const router = useRouter();
 
 const layoutNumber = ref(appStore.numberOfSessionsPerWeek);
 
-function updateLayout(num) {
+function updateLayout(num: number) {
   appStore.numberOfSessionsPerWeek = num;
 }
 
@@ -29,16 +30,11 @@ onUnmounted(() => {
 });
 
 const alert = reactive({ type: '', msg: '' });
-const profileUser = ref(null);
+const profileUser = ref<UserProfile | null>(null);
 const isFollowing = ref(false);
 const followLoading = ref(false);
 const stats = ref({ followers: 0, followings: 0 });
-const sessions = ref([]);
-
-// Redirect to own profile if viewing self
-const isOwnProfile = computed(() => {
-  return profileUser.value?.id === userStore.user.id;
-});
+const sessions = ref<SessionDetails[]>([]);
 
 onMounted(async () => {
   appStore.loading = true;
@@ -49,12 +45,12 @@ onMounted(async () => {
 async function loadProfile() {
   try {
     // Get user by username
-    const res = await api.get(`/api/v1/users?search=${encodeURIComponent(props.username)}`);
+    const res = await api.get(`/api/v1/users?search=${encodeURIComponent(props.username!)}`);
     const json = await res.json();
 
     if (!res.ok) throw json.errors || json.message;
 
-    const user = json.data.find((u) => u.username === props.username);
+    const user = json.data.find((u: UserProfile) => u.username === props.username);
     if (!user) {
       alert.type = 'danger';
       alert.msg = 'User not found';
@@ -71,7 +67,7 @@ async function loadProfile() {
 
     // Check if following and get stats in parallel
     await Promise.all([checkFollowing(), getFollowStats(), getUserVideos()]);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   }
@@ -80,26 +76,26 @@ async function loadProfile() {
 async function checkFollowing() {
   try {
     const res = await api.get(
-      `/api/v1/users/check-following?follower_id=${userStore.user.id}&following_id=${profileUser.value.id}`,
+      `/api/v1/users/check-following?follower_id=${userStore.user.id}&following_id=${profileUser.value!.id}`,
     );
     const json = await res.json();
     if (res.ok) {
       isFollowing.value = json.data.following;
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error('Error checking follow status', e);
   }
 }
 
 async function getFollowStats() {
   try {
-    const res = await api.get(`/api/v1/users/${profileUser.value.id}/followers`);
+    const res = await api.get(`/api/v1/users/${profileUser.value!.id}/followers`);
     const json = await res.json();
     if (res.ok && json.data[0]?.user) {
       stats.value.followers = json.data[0].user.followers?.length || 0;
       stats.value.followings = json.data[0].user.followings?.length || 0;
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error('Error getting follow stats', e);
   }
 }
@@ -107,7 +103,7 @@ async function getFollowStats() {
 async function toggleFollow() {
   try {
     followLoading.value = true;
-    const res = await api.post(`/api/v1/users/${profileUser.value.id}/follow`, {
+    const res = await api.post(`/api/v1/users/${profileUser.value!.id}/follow`, {
       follower_id: userStore.user.id,
     });
     const json = await res.json();
@@ -116,7 +112,7 @@ async function toggleFollow() {
 
     isFollowing.value = json.data.following;
     await getFollowStats();
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   } finally {
@@ -126,12 +122,12 @@ async function toggleFollow() {
 
 async function getUserVideos() {
   try {
-    const res = await api.get(`/api/v1/sessions/sessions-with-videos/${profileUser.value.id}`);
+    const res = await api.get(`/api/v1/sessions/sessions-with-videos/${profileUser.value!.id}`);
     const json = await res.json();
     if (res.ok) {
       sessions.value = json.data || [];
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error('Error getting user videos', e);
   }
 }

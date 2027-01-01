@@ -1,0 +1,417 @@
+import { query, param, body } from 'express-validator';
+import * as UserQueries from './users.queries.ts';
+import { isEqual } from 'lodash-es';
+
+export const postUser = [
+  body().custom((body) => {
+    const requiredFields = ['username', 'email'];
+    const bodyFields = Object.keys(body);
+    const equal = isEqual(requiredFields.sort(), bodyFields.sort());
+    if (!equal) throw new Error('Fields must be in required format!');
+    return true;
+  }),
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isEmail()
+    .withMessage('The value must be an email!')
+    .custom(async (email) => {
+      const exist = await UserQueries.findUserByParam({ email });
+      if (exist.length !== 0) throw new Error('Username or Email already exist!');
+    }),
+  body('username')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isLength({ min: 6, max: 20 })
+    .withMessage('The value must be at least 8 character long or less than 20 character long')
+    .custom(async (username) => {
+      const exist = await UserQueries.findUserByParam({ username });
+      if (exist.length !== 0) throw new Error('Username or Email already exist!');
+    }),
+];
+
+export const getUsers = [
+  query('perPage')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('perPage must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('perPage must be an ID!')
+    .bail()
+    .toInt(),
+  query('currentPage')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('current-page must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('current-page must be an ID!')
+    .bail()
+    .toInt(),
+];
+
+export const getUser = [
+  param('id')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isInt()
+    .withMessage('The value must be an ID!')
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+    }),
+];
+
+export const deleteUser = [
+  param('id')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isInt()
+    .withMessage('The value must be an ID!')
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+    }),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 250 })
+    .withMessage('reason must be less than 250 characters long'),
+  body('feedback')
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('feedback must be less than 1000 characters long'),
+];
+
+export const patchUser = [
+  param('id')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isInt()
+    .withMessage('The value must be an ID!')
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+    }),
+  body().custom((data) => {
+    const availableFields = [
+      'email',
+      'username',
+      'first_name',
+      'last_name',
+      'birth_date',
+      'deleted',
+      'verified',
+      'weight',
+      'profile_picture_url',
+      'user_id',
+      'updated_at',
+    ];
+    const fields = Object.keys(data).some((key) => availableFields.indexOf(key) >= 0);
+    if (!fields) throw new Error('Must include some fields to update!');
+    return true;
+  }),
+  // allow for re-update same value
+  body('email')
+    .optional()
+    .trim()
+    .isEmail()
+    .withMessage('The value must be an email!')
+    .custom(async (email, { req }) => {
+      const exist = await UserQueries.findUserByParam({ email });
+      let ok = false;
+
+      if (exist.length === 0 || exist[0]?.id == req.params?.id) {
+        ok = true;
+      } else {
+        throw new Error('Email already exist!');
+      }
+
+      return ok;
+    }),
+  // allow for re-update same value
+  body('username')
+    .optional()
+    .isLength({ min: 8, max: 20 })
+    .withMessage('The value must be at least 8 character long or less than 20 character long')
+    .custom(async (username, { req }) => {
+      const exist = await UserQueries.findUserByParam({ username });
+      let ok = false;
+
+      if (exist.length === 0 || exist[0]?.id == req.params?.id) {
+        ok = true;
+      } else {
+        throw new Error('Username already exist!');
+      }
+
+      return ok;
+    }),
+  body('deleted')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('deleted must not be empty!')
+    .bail()
+    .isBoolean()
+    .withMessage('The deleted must be an boolean!')
+    .bail()
+    .toBoolean(),
+  body('verified')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('verified must not be empty!')
+    .bail()
+    .isBoolean()
+    .withMessage('the verified must be an boolean!')
+    .bail()
+    .toBoolean()
+    .custom(async (_verified, { req }) => {
+      if (req.user.role !== 'admin') throw new Error('Unauthorized access!');
+      return true;
+    })
+    .bail()
+    .toBoolean(),
+];
+
+export const patchUpdatePersonalInformation = [
+  param('id')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .isInt()
+    .withMessage('The value must be an ID!')
+    .custom(async (id) => {
+      const user = await UserQueries.findUserById(id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    }),
+  body().custom((data) => {
+    const availableFields = ['first_name', 'last_name', 'birth_date', 'weight'];
+    const fields = Object.keys(data).some((key) => availableFields.indexOf(key) >= 0);
+    if (!fields)
+      throw new Error(
+        "Must include 'first_name', 'last_name', 'birth_date', or 'weight' to update!",
+      );
+    return true;
+  }),
+  body('first_name')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('First name must be be empty')
+    .isLength({ min: 1, max: 20 })
+    .withMessage('First name must be at least 1 character long or less than 20 characters long'),
+  body('last_name')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('last name must not be empty')
+    .isLength({ min: 1, max: 20 })
+    .withMessage('Last name must be at least 1 character long or less than 20 characters long!'),
+  body('weight')
+    .optional()
+    .notEmpty()
+    .withMessage('weight must not be empty')
+    .trim()
+    .isFloat()
+    .withMessage('Weight must be an integer format!'),
+  body('birth_date')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('birth_date must not be empty')
+    .isDate()
+    .withMessage('Birth date must be a date format!'),
+  body('bio')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('Bio name must be be empty')
+    .isLength({ min: 1, max: 128 })
+    .withMessage('Bio name must be at least 1 character long or less than 128 characters long'),
+];
+
+export const patchUpdateAccountInformation = [
+  param('id')
+    .trim()
+    .notEmpty()
+    .withMessage('The value must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('The value must be an ID!')
+    .bail()
+    .custom(async (id) => {
+      const user = await UserQueries.findUserById(id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+  body().custom((data) => {
+    const availableFields = ['email', 'username'];
+    const fields = Object.keys(data).some((key) => availableFields.indexOf(key) >= 0);
+    if (!fields) throw new Error("Must include 'email' or 'username' to update!");
+    return true;
+  }),
+  // allow for re-update same value
+  body('email')
+    .optional()
+    .trim()
+    .isEmail()
+    .withMessage('The email must be an email!')
+    .custom(async (email, { req }) => {
+      const exist = await UserQueries.findUserByParam({ email });
+      let ok = false;
+      if (exist.length === 0) {
+        ok = true;
+      } else if (exist[0]?.id == req.params?.id) {
+        ok = true;
+      } else {
+        throw new Error('Email already exist!');
+      }
+      return ok;
+    }),
+  // allow for re-update same value
+  body('username')
+    .optional()
+    .isLength({ min: 8, max: 20 })
+    .withMessage('The username must be at least 8 character long or less than 20 character long')
+    .custom(async (username, { req }) => {
+      const exist = await UserQueries.findUserByParam({ username });
+      let ok = false;
+      if (exist.length === 0) {
+        ok = true;
+      } else if (exist[0]?.id == req.params?.id) {
+        ok = true;
+      } else {
+        throw new Error('Username already exist!');
+      }
+
+      return ok;
+    }),
+];
+
+export const postDeleteUserData = [
+  param('user_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The user_id must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('The user_id must be an ID!')
+    .bail()
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+];
+
+export const postRestoreUserData = [
+  param('user_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The user_id must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('The user_id must be an ID!')
+    .bail()
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+];
+
+export const postRestoreUser = [
+  param('user_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The user_id must not be empty!')
+    .bail()
+    .isInt()
+    .withMessage('The user_id must be an ID!')
+    .bail()
+    .custom(async (value) => {
+      const user = await UserQueries.findUserById(value);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+];
+
+export const getDownloadUserData = [
+  param('user_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The user_id must not be empty!')
+    .isInt()
+    .withMessage('The user_id must be an ID!')
+    .custom(async (user_id) => {
+      const user = await UserQueries.findUserById(user_id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    }),
+];
+
+export const postFollowUser = [
+  body('follower_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The follower_id must not be empty!')
+    .isInt()
+    .withMessage('The follower_id must be an ID!')
+    .custom(async (follower_id) => {
+      const user = await UserQueries.findUserById(follower_id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+  param('following_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The following_id must not be empty!')
+    .isInt()
+    .withMessage('The following_id must be an ID!')
+    .toInt()
+    .custom(async (following_id, { req }) => {
+      if (following_id === Number(req.body.follower_id)) {
+        throw new Error('you cannot follow yourself');
+      }
+      const user = await UserQueries.findUserById(following_id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+];
+
+export const getUserFollowers = [
+  param('user_id')
+    .trim()
+    .notEmpty()
+    .withMessage('The user_id must not be empty!')
+    .isInt()
+    .withMessage('The user_id must be an ID!')
+    .custom(async (user_id) => {
+      const user = await UserQueries.findUserById(user_id);
+      if (user.length === 0) throw new Error('User does not exist!');
+      return true;
+    })
+    .toInt(),
+];
+
+export const getCheckFollowing = [
+  query('follower_id').trim().notEmpty().isInt().toInt(),
+  query('following_id').trim().notEmpty().isInt().toInt(),
+];

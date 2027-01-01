@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue';
 import RegularHeader from '../components/regular/RegularHeader.vue';
 import RegularFooter from '../components/regular/RegularFooter.vue';
 import AdminMenuBar from '../components/admin/AdminMenuBar.vue';
 import LogoutButton from '../components/dashboard/LogoutButton.vue';
-import useAppStore from '../store/app.store.js';
-import api from '@utils/fetch-with-style.js';
+import useAppStore from '../store/app.store.ts';
+import api from '@utils/fetch-with-style.ts';
 
 const appStore = useAppStore();
 
@@ -50,7 +50,7 @@ async function refreshDatabaseIndexes() {
     }, 5000);
 
     window.scrollTo(0, 0);
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     refreshDatabaseIndexesLoading.value = false;
     states.alert.type = 'danger';

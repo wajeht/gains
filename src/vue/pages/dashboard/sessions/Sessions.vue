@@ -1,14 +1,15 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, SessionListItem } from '../../../types.ts';
 import SessionsHeader from '../../../components/dashboard/headers/SessionsHeader.vue';
 
 import dayjs from 'dayjs';
 import { onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 
-import useAppStore from '../../../store/app.store.js';
-import useUserStore from '../../../store/user.store.js';
+import useAppStore from '../../../store/app.store.ts';
+import useUserStore from '../../../store/user.store.ts';
 
 import relativeTime from 'dayjs/plugin/relativeTime';
 dayjs.extend(relativeTime); // use plugin
@@ -18,12 +19,12 @@ const userStore = useUserStore();
 const router = useRouter();
 const loading = ref(false);
 
-const sessions = ref([]);
+const sessions = ref<SessionListItem[]>([]);
 const pagination = reactive({
   perPage: 20,
   currentPage: 0,
-  details: null,
-  lastPage: null,
+  details: null as PageInfo | null,
+  lastPage: undefined as number | undefined,
 });
 
 const today = dayjs().format('YYYY/MM/DD');
@@ -74,14 +75,14 @@ async function getUserSessions() {
       sessions.value = json.data || [];
     } else {
       loading.value = true; // loading more button
-      json.data.forEach((element) => {
+      json.data.forEach((element: SessionListItem) => {
         sessions.value.push(element);
       });
       loading.value = false;
     }
 
     loading.value = false; // loading more button
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false; // loading more button
     alert.type = 'danger';
@@ -94,7 +95,7 @@ async function getUserSessions() {
   }
 }
 
-function logDetails(sid) {
+function logDetails(sid: number) {
   router.push({
     // path: `/dashboard/session/${id}`,
     name: 'SessionDetails',
@@ -197,7 +198,11 @@ function logDetails(sid) {
 
       <!-- load more -->
       <button
-        v-if="pagination.details?.currentPage < pagination.details?.lastPage && sessions.length"
+        v-if="
+          pagination.details &&
+          pagination.details.currentPage < pagination.details.lastPage &&
+          sessions.length
+        "
         @click="getUserSessions()"
         type="button"
         class="btn btn-dark"

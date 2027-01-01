@@ -1,6 +1,7 @@
-<script setup>
-import { capitalizeAWord } from '@utils/helpers.js';
-import api from '@utils/fetch-with-style.js';
+<script setup lang="ts">
+import type { Block } from '../../../types.ts';
+import { capitalizeAWord } from '@utils/helpers.ts';
+import api from '@utils/fetch-with-style.ts';
 import ExercisesCategoriesBlocksNav from '../../../components/shared/ExercisesCategoriesBlocksNav.vue';
 
 import dayjs from 'dayjs';
@@ -8,8 +9,8 @@ import dayjs from 'dayjs';
 import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import useUserStore from '../../../store/user.store.js';
-import useAppStore from '../../../store/app.store.js';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 const userStore = useUserStore();
 const appStore = useAppStore();
@@ -17,14 +18,14 @@ const route = useRoute();
 const router = useRouter();
 
 const blocks = reactive({
-  items: [],
+  items: [] as Block[],
 });
 
 const name = ref('');
 const description = ref('');
 const start_date = ref('');
 const end_date = ref('');
-const total_weeks_and_days = ref('');
+const total_weeks_and_days = ref<number | string>('');
 const total_weeks_and_days_label = ref('');
 const user_id = ref(userStore.user.id);
 
@@ -39,7 +40,7 @@ onMounted(() => {
   const model = route.query.model;
   if (model === 'true') {
     const x = document.getElementById(`add-a-block`);
-    x.click();
+    x?.click();
   }
 });
 
@@ -51,12 +52,12 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-  document.body.appendChild(document.getElementById(`add-a-block`));
+  document.body.appendChild(document.getElementById(`add-a-block`)!);
 });
 
 onMounted(() => {
-  const back = router.options.history.state.back ?? '/dashboard/sessions';
-  previousPageName.value = capitalizeAWord(back.split('/').pop());
+  const back = (router.options.history.state.back as string | null) ?? '/dashboard/sessions';
+  previousPageName.value = capitalizeAWord(back.split('/').pop()!);
 });
 
 watch(
@@ -64,13 +65,13 @@ watch(
   ([current_start_date, current_end_date], [_previous_start_date, _previous_end_date]) => {
     const start = dayjs(current_start_date);
     const end = dayjs(current_end_date);
-    total_weeks_and_days.value = end.diff(start, 'day');
+    const total = end.diff(start, 'day');
+    total_weeks_and_days.value = total;
 
-    if (total_weeks_and_days.value < 7) {
-      total_weeks_and_days_label.value = `${total_weeks_and_days.value} days`;
+    if (total < 7) {
+      total_weeks_and_days_label.value = `${total} days`;
     } else {
-      let days = end.diff(start, 'day') % 7;
-      days = days != 0 ? `${days} days` : '';
+      const days = total % 7 ? `${total % 7} days` : '';
       total_weeks_and_days_label.value = `${end.diff(start, 'week')} weeks ${days}`;
     }
   },
@@ -100,7 +101,7 @@ async function getUserBlocks() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -146,7 +147,7 @@ async function addABlock() {
     clearDataAndDismissModal();
 
     loading.value = false;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -168,7 +169,7 @@ function clearDataAndDismissModal() {
   end_date.value = '';
   user_id.value = userStore.user.id;
 
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-block`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-block`)!);
   modal.hide();
 }
 </script>

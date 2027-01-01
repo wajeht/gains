@@ -1,20 +1,21 @@
-<script setup>
-import { capitalizeAWord } from '@utils/helpers.js';
-import api from '@utils/fetch-with-style.js';
+<script setup lang="ts">
+import type { NewCategory } from '../../../types.ts';
+import { capitalizeAWord } from '@utils/helpers.ts';
+import api from '@utils/fetch-with-style.ts';
 import ExercisesCategoriesBlocksNav from '../../../components/shared/ExercisesCategoriesBlocksNav.vue';
 
 import { ref, reactive, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import useUserStore from '../../../store/user.store.js';
-import useAppStore from '../../../store/app.store.js';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 const userStore = useUserStore();
 const appStore = useAppStore();
 const route = useRoute();
 const router = useRouter();
 
-const categories = ref([]);
+const categories = ref<NewCategory[]>([]);
 
 const name = ref('');
 const user_id = ref(userStore.user.id);
@@ -30,7 +31,7 @@ onMounted(() => {
   const model = route.query.model;
   if (model === 'true') {
     const x = document.getElementById(`add-a-category`);
-    x.click();
+    x?.click();
   }
 });
 
@@ -42,12 +43,12 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-  document.body.appendChild(document.getElementById(`add-a-category`));
+  document.body.appendChild(document.getElementById(`add-a-category`)!);
 });
 
 onMounted(() => {
-  const back = router.options.history.state.back ?? '/dashboard/sessions';
-  previousPageName.value = capitalizeAWord(back.split('/').pop());
+  const back = (router.options.history.state.back as string | null) ?? '/dashboard/sessions';
+  previousPageName.value = capitalizeAWord(back.split('/').pop()!);
 });
 
 async function getUserExerciseCategories() {
@@ -75,7 +76,7 @@ async function getUserExerciseCategories() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false;
     alert.type = 'danger';
@@ -128,7 +129,7 @@ async function addAExerciseCategory() {
     clearDataAndDismissModal();
 
     loading.value = false;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -147,7 +148,7 @@ function clearDataAndDismissModal() {
   name.value = '';
   user_id.value = userStore.user.id;
 
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-category`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-category`)!);
   modal.hide();
 }
 </script>
@@ -319,7 +320,7 @@ function clearDataAndDismissModal() {
               <h6 class="mb-0">{{ i + 1 }}. {{ category.name }}</h6>
 
               <!-- right -->
-              <small v-if="category.exercises_counts > 0" class="opacity-50 inline-block"
+              <small v-if="category.exercises_counts" class="opacity-50 inline-block"
                 >{{ category.exercises_counts }}x</small
               >
             </router-link>

@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import useAppStore from '../../store/app.store.js';
-import useUserStore from '../../store/user.store.js';
+import useAppStore from '../../store/app.store.ts';
+import useUserStore from '../../store/user.store.ts';
 
 const appStore = useAppStore();
 const userStore = useUserStore();
@@ -69,7 +69,7 @@ const links = computed(() => {
         <ul id="links" class="nav nav-pills">
           <li v-for="link in links.filter((l) => !l.mobileOnly)" :key="link.name" class="nav-item">
             <router-link
-              :to="link.to"
+              :to="link.to!"
               class="nav-link link-dark"
               :class="{ active: link.active }"
               >{{ link.name }}</router-link
@@ -101,7 +101,7 @@ const links = computed(() => {
               >
               <router-link
                 v-else
-                :to="link.to"
+                :to="link.to!"
                 class="nav-link link-dark dropdown-item"
                 :class="{ active: link.active }"
                 >{{ link.name }}</router-link

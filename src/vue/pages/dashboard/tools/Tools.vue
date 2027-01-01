@@ -219,7 +219,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import DashboardHeader from '../../../components/dashboard/DashboardHeader.vue';
 export default {
   components: {

@@ -1,22 +1,22 @@
-<script setup>
-import api from '@utils/fetch-with-style.js';
+<script setup lang="ts">
+import type { Block } from '../../../types.ts';
+import api from '@utils/fetch-with-style.ts';
 
 import { ref, onMounted, reactive, onUnmounted } from 'vue';
 import { pickBy } from 'lodash-es';
 
 import dayjs from 'dayjs';
 
-import useUserStore from '../../../store/user.store.js';
+import useUserStore from '../../../store/user.store.ts';
 import { useRouter } from 'vue-router';
 
 const userStore = useUserStore();
 const router = useRouter();
 
-const addASessionDismissButton = ref(null);
 const showHideOtherFields = ref(false);
 
 const blocks = reactive({
-  items: [],
+  items: [] as Block[],
 });
 
 const name = ref('');
@@ -36,8 +36,8 @@ const alert = reactive({
 });
 
 // this code below required for back drop problem fixed when adding a new session header model
-onMounted(() => document.body.appendChild(document.getElementById(`add-a-session`)));
-onUnmounted(() => document.body.removeChild(document.getElementById(`add-a-session`)));
+onMounted(() => document.body.appendChild(document.getElementById(`add-a-session`)!));
+onUnmounted(() => document.body.removeChild(document.getElementById(`add-a-session`)!));
 // this code above required for back drop problem fixed when adding a new session header model
 
 async function gerUserBlocksReady() {
@@ -66,7 +66,7 @@ async function getUserBlocks() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -90,7 +90,7 @@ async function clearDataAndDismissModal() {
   calories_prior_session.value = '';
   caffeine_intake.value = '';
   notes.value = '';
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-session`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`add-a-session`)!);
   modal.hide();
 }
 
@@ -135,7 +135,7 @@ async function addASession() {
     router.push({
       path: `/dashboard/sessions/${json.data[0].id}`,
     });
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
