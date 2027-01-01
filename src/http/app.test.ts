@@ -3,10 +3,14 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { createApp } from './app.ts';
+import { createFakeGoogle } from '../test/helpers/app.ts';
 import { createContext } from './context.ts';
+
+const google = createFakeGoogle();
 
 const context = createContext({
     databaseFile: ':memory:',
+    google,
     logger: { info: vi.fn(), error: vi.fn() },
 });
 
@@ -19,7 +23,11 @@ test.each(['/healthz', '/api/health'])('%s reports a healthy server', async (pat
 
 test('an unavailable database returns 503 without exposing the error', async () => {
     const error = vi.fn();
-    const closed = createContext({ databaseFile: ':memory:', logger: { info: vi.fn(), error } });
+    const closed = createContext({
+        databaseFile: ':memory:',
+        google,
+        logger: { info: vi.fn(), error },
+    });
     closed.close();
     const response = await createApp(closed).request('/healthz');
     expect(response.status).toBe(503);
