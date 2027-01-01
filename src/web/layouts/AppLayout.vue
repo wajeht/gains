@@ -1,11 +1,26 @@
 <script setup lang="ts">
 import { Dumbbell, Settings } from '@lucide/vue';
+import { onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 import AppLogo from '@/components/AppLogo.vue';
 
 const links = [
     { to: '/sessions', label: 'Training', icon: Dumbbell, paths: /^\/(sessions|blocks|exercises)/ },
     { to: '/settings', label: 'Settings', icon: Settings, paths: /^\/settings/ },
 ] as const;
+
+const route = useRoute();
+const router = useRouter();
+
+// Google sends people back here after they connect YouTube.
+onMounted(() => {
+    const { youtube, ...query } = route.query;
+    if (!youtube) return;
+    if (youtube === 'connected') toast.success('YouTube is connected');
+    else toast.error('YouTube couldn’t be connected. Try again and allow the upload.');
+    void router.replace({ path: route.path, query });
+});
 </script>
 <template>
     <div class="flex min-h-dvh flex-col">

@@ -36,6 +36,11 @@ export const router = createRouter({
             meta: { signedIn: true },
             children: [
                 { path: 'sessions', component: () => import('./pages/sessions/Sessions.vue') },
+                {
+                    path: 'sessions/:id(\\d+)',
+                    props: true,
+                    component: () => import('./pages/sessions/Session.vue'),
+                },
                 { path: 'blocks', component: () => import('./pages/blocks/Blocks.vue') },
                 {
                     path: 'blocks/:id(\\d+)',
