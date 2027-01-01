@@ -1,95 +1,49 @@
-import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
-import path from 'path';
-import dotenv from 'dotenv';
+import { defineConfig, loadEnv } from 'vite-plus';
+import { devApiPort, serverConfig } from './src/http/config.ts';
 
-dotenv.config({ path: path.join(process.cwd(), '.env'), quiet: true });
+export default defineConfig(({ mode }) => {
+    const config = serverConfig.parse(loadEnv(mode, process.cwd(), ['HOST']));
+    const apiHost = config.HOST === '0.0.0.0' ? '127.0.0.1' : config.HOST;
+    const target = `http://${apiHost}:${devApiPort}`;
 
-import purgeCSSPlugin from '@fullhuman/postcss-purgecss';
-
-const isDev = process.env.APP_ENV === 'dev' || process.env.APP_ENV === 'development';
-
-const rolldownOptions = isDev
-  ? {
-      output: {
-        entryFileNames: 'assets/[name].js',
-        chunkFileNames: 'assets/[name].js',
-        assetFileNames: 'assets/[name][extname]',
-      },
-    }
-  : {};
-
-export default defineConfig({
-  server: {
-    host: '0.0.0.0',
-    port: Number(process.env.APP_VUE_PORT) || undefined,
-    proxy: {
-      '/api': {
-        target: `http://localhost:${process.env.APP_PORT}`,
-        changeOrigin: true,
-        secure: false,
-        ws: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api'),
-      },
-      '/uploads': {
-        target: `http://localhost:${process.env.APP_PORT}`,
-        changeOrigin: true,
-      },
-    },
-  },
-  plugins: [
-    vue(),
-    !isDev && {
-      name: 'umami-analytics',
-      apply: 'build',
-      transformIndexHtml: () => [
-        {
-          tag: 'script',
-          injectTo: 'head',
-          attrs: {
-            defer: true,
-            src: 'https://umami.jaw.dev/script.js',
-            'data-website-id': '1cf21b1d-8b59-4fc0-b8fe-c0dab47e7e1e',
-          },
-        },
-      ],
-    },
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(process.cwd(), 'src/vue'),
-      '@utils': path.resolve(process.cwd(), 'src/utils'),
-    },
-  },
-  root: './src/vue',
-  build: {
-    outDir: '../../public',
-    reportCompressedSize: true,
-    chunkSizeWarningLimit: 1600,
-    emptyOutDir: false,
-    rolldownOptions,
-  },
-  define: {
-    'process.env.BASE_URL': JSON.stringify('/'),
-  },
-  css: {
-    postcss: {
-      plugins: [
-        purgeCSSPlugin({
-          content: [`./public/**/*.html`, `./src/vue/**/*.vue`],
-          safelist: [/tooltip/, /placeholder-/, /tooltip-inner/, /modal/, /alert/, /alert-(\w+)/],
-        }),
-        {
-          postcssPlugin: 'internal:charset-removal',
-          AtRule: {
-            charset: (atRule) => {
-              if (atRule.name === 'charset') {
-                atRule.remove();
-              }
+    return {
+        root: 'src/web',
+        plugins: [vue(), tailwindcss()],
+        publicDir: '../../public',
+        server: {
+            host: config.HOST,
+            port: 80,
+            strictPort: true,
+            fs: {
+                deny: [
+                    '.env',
+                    '.env.*',
+                    '*.{crt,pem,key}',
+                    '**/.git/**',
+                    '**/data/**',
+                    '**/*.sqlite*',
+                ],
             },
-          },
+            proxy: { '/healthz': target, '^/api(/|$)': target },
         },
-      ],
-    },
-  },
+        build: { outDir: '../../dist/client', emptyOutDir: true },
+        lint: {
+            plugins: ['oxc', 'typescript', 'vue', 'import', 'unicorn'],
+            rules: {
+                'typescript/consistent-type-imports': 'error',
+                'typescript/no-explicit-any': 'error',
+                'typescript/no-non-null-assertion': 'error',
+                'import/first': 'error',
+            },
+            ignorePatterns: ['dist/**', 'src/http/db/migrations/**'],
+        },
+        fmt: {
+            tabWidth: 4,
+            singleQuote: true,
+            printWidth: 100,
+            ignorePatterns: ['dist/**', 'src/http/db/migrations/**', 'bun.lock'],
+        },
+    };
 });
