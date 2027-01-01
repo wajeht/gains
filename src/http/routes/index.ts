@@ -11,6 +11,9 @@ import { createLogsRoutes } from './logs/index.ts';
 import { createSessionsRoutes } from './sessions/index.ts';
 import { createSetsRoutes } from './sets/index.ts';
 import { createUploadRoutes, createVideosRoutes } from './videos/index.ts';
+import { createCheckInsRoutes } from './check-ins/index.ts';
+import { createReportsRoutes } from './reports/index.ts';
+import { createSearchRoutes } from './search/index.ts';
 import { apiErrorHandler, rejectApiKeys, requestLogger, requireUser } from './middleware.ts';
 
 export function createApi(context: AppContext) {
@@ -28,6 +31,9 @@ export function createApi(context: AppContext) {
         .route('/logs', createLogsRoutes(context))
         .route('/logs', createUploadRoutes(context))
         .route('/sets', createSetsRoutes(context))
+        .route('/check-ins', createCheckInsRoutes(context))
+        .route('/reports', createReportsRoutes(context))
+        .route('/search', createSearchRoutes(context))
         .route('/videos', createVideosRoutes(context))
         .use('/api-keys/*', rejectApiKeys)
         .route('/api-keys', createApiKeysRoutes(context));

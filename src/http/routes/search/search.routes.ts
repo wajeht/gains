@@ -1,0 +1,11 @@
+import { Hono } from 'hono';
+import { searchQuery } from '../../../contracts/search.ts';
+import type { AppContext } from '../../context.ts';
+import type { UserEnv } from '../middleware.ts';
+import { queryInput } from '../validate.ts';
+
+export function createSearchRoutes({ search }: AppContext) {
+    return new Hono<UserEnv>().get('/', queryInput(searchQuery), (c) =>
+        c.json(search.search(c.var.user.id, c.req.valid('query').q)),
+    );
+}
