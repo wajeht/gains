@@ -129,3 +129,8 @@
 @utility frame {
     @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
 }
+
+/* Sonner sets its own font. */
+[data-sonner-toaster] {
+    font-family: inherit !important;
+}
