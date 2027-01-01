@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { AppContext } from '../../context.ts';
 import type { User } from '../users/users.repository.ts';
 import { loginDays } from './auth.service.ts';
+import { cookiePrefix, loginCookie } from './cookies.ts';
 
 const attempt = z.object({
     state: z.uuid(),
@@ -30,7 +31,7 @@ function account(user: User) {
 }
 
 export function createAuthRoutes({ auth, logger, secureCookies }: AppContext) {
-    const prefix = secureCookies ? ('host' as const) : undefined;
+    const prefix = cookiePrefix(secureCookies);
     const cookie = {
         httpOnly: true,
         secure: secureCookies,
@@ -55,7 +56,7 @@ export function createAuthRoutes({ auth, logger, secureCookies }: AppContext) {
     }
 
     function readUser(c: Context) {
-        const token = getCookie(c, 'login', prefix);
+        const token = getCookie(c, loginCookie, prefix);
         return token ? auth.findUser(token) : undefined;
     }
 
@@ -89,7 +90,7 @@ export function createAuthRoutes({ auth, logger, secureCookies }: AppContext) {
             try {
                 const token = await auth.signIn(code);
                 if (!token) return c.redirect('/login?error=unverified');
-                setCookie(c, 'login', token, { ...cookie, maxAge: loginDays * 86_400 });
+                setCookie(c, loginCookie, token, { ...cookie, maxAge: loginDays * 86_400 });
                 return c.redirect(saved.next);
             } catch (error) {
                 logger.error('auth.google.failed', { reason: String(error) });
@@ -97,9 +98,9 @@ export function createAuthRoutes({ auth, logger, secureCookies }: AppContext) {
             }
         })
         .post('/logout', (c) => {
-            const token = getCookie(c, 'login', prefix);
+            const token = getCookie(c, loginCookie, prefix);
             if (token) auth.signOut(token);
-            deleteCookie(c, 'login', cookie);
+            deleteCookie(c, loginCookie, cookie);
             return c.json({ user: null });
         });
 }

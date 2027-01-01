@@ -71,6 +71,7 @@ export function createAuthService({
             return true;
         },
         findUser: (token: string) => repository.findUser(tokenHash(token), Date.now()),
+        findKeyOwner: (key: string) => repository.findKeyOwner(tokenHash(key), Date.now()),
         signOut: (token: string) => repository.remove(tokenHash(token)),
     };
 }
