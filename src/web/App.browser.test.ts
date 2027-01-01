@@ -22,6 +22,23 @@ test('says when the connection is gone', async ({ page, context }) => {
     await expect(page.getByText('You’re offline')).toBeHidden();
 });
 
+test('opens the page once the connection is back', async ({ page, context }) => {
+    // The connection ends while the page is still loading.
+    await page.route(
+        '**/assets/Home-*.js',
+        async (route) => {
+            await context.setOffline(true);
+            await route.abort('internetdisconnected');
+        },
+        { times: 1 },
+    );
+    await page.goto('/');
+    await expect(page.getByRole('status')).toContainText('You’re offline');
+    await context.setOffline(false);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('You’re offline')).toBeHidden();
+});
+
 test('recovers when the server comes back', async ({ page }) => {
     await signIn(page, 'recovers');
     await page.route('**/api/auth/me', (route) => route.abort());
