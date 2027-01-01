@@ -38,8 +38,8 @@ export function requestLogger(logger: Logger): MiddlewareHandler {
 
 export function apiErrorHandler(logger: Logger): ErrorHandler {
     return (error, c) => {
-        if (error instanceof HTTPException && error.status === 400) {
-            return c.json({ error: 'Invalid request.' }, 400);
+        if (error instanceof HTTPException && error.status < 500) {
+            return c.json({ error: error.message }, error.status);
         }
         logger.error('api.request.failed', {
             method: c.req.method,

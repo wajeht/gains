@@ -7,6 +7,9 @@ import {
 } from './routes/access-codes/index.ts';
 import { createApiKeysRepository, createApiKeysService } from './routes/api-keys/index.ts';
 import { createAuthRepository, createAuthService } from './routes/auth/index.ts';
+import { createBlocksRepository, createBlocksService } from './routes/blocks/index.ts';
+import { createCategoriesRepository, createCategoriesService } from './routes/categories/index.ts';
+import { createExercisesRepository, createExercisesService } from './routes/exercises/index.ts';
 import { createHealthRepository, createHealthService } from './routes/health/index.ts';
 import { createUsersRepository } from './routes/users/index.ts';
 import { createKeyCipher, loadServerSecret } from './secret.ts';
@@ -30,6 +33,7 @@ export function createContext({
     try {
         const cipher = createKeyCipher(loadServerSecret(databaseFile));
         const users = createUsersRepository(db);
+        const categories = createCategoriesRepository(db);
         return {
             logger,
             secureCookies,
@@ -45,6 +49,12 @@ export function createContext({
                 repository: createAccessCodesRepository(db),
             }),
             apiKeys: createApiKeysService({ repository: createApiKeysRepository(db) }),
+            blocks: createBlocksService({ repository: createBlocksRepository(db) }),
+            categories: createCategoriesService({ repository: categories }),
+            exercises: createExercisesService({
+                repository: createExercisesRepository(db),
+                categories,
+            }),
             close: () => db.$client.close(),
         };
     } catch (error) {

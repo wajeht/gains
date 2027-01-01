@@ -22,6 +22,8 @@ export function createFakeGoogle() {
     } satisfies Google & { profile: GoogleProfile };
 }
 
+export type TestClient = ReturnType<typeof createClient>;
+
 /** A browser that keeps its cookies. */
 function createClient(app: ReturnType<typeof createApp>) {
     const cookies = new Map<string, string>();
@@ -42,8 +44,22 @@ function createClient(app: ReturnType<typeof createApp>) {
         }
         return response;
     }
+    async function send(path: string, method?: string, body?: unknown) {
+        const response = await request(path, method, body);
+        if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
+        return response.json();
+    }
     return {
         request,
+        /** Requests that have to work. */
+        get: (path: string) => send(path),
+        post: (path: string, body: unknown) => send(path, 'POST', body),
+        patch: (path: string, body: unknown) => send(path, 'PATCH', body),
+        put: (path: string, body: unknown) => send(path, 'PUT', body),
+        remove: (path: string) => send(path, 'DELETE'),
+        async status(path: string, method?: string, body?: unknown) {
+            return (await request(path, method, body)).status;
+        },
         /** Goes to Google and back, like a person who agrees to everything. */
         async visitGoogle(path: string, query = 'code=code') {
             const start = await request('auth/' + path);
