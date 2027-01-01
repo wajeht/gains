@@ -35,5 +35,9 @@ const signInUrl = computed(() => {
         <Button as-child variant="outline" size="lg" class="w-full">
             <a :href="signInUrl"><GoogleIcon class="size-4.5" />Continue with Google</a>
         </Button>
+        <p class="text-muted-foreground text-sm [&_a]:underline [&_a]:underline-offset-4">
+            By continuing, you agree to the <RouterLink to="/terms">terms</RouterLink> and the
+            <RouterLink to="/privacy">privacy policy</RouterLink>.
+        </p>
     </div>
 </template>

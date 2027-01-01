@@ -10,13 +10,54 @@
     "scope": "/",
     "categories": ["health", "fitness", "sports"],
     "icons": [
-        { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
-        { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png" },
+        {
+            "src": "/pwa-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/pwa-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
         {
             "src": "/pwa-maskable-512x512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Sessions",
+            "description": "Log your training.",
+            "url": "/sessions"
+        },
+        {
+            "name": "Messages",
+            "description": "Read your messages.",
+            "url": "/messages"
+        },
+        {
+            "name": "Plates",
+            "description": "See what to load on the bar.",
+            "url": "/tools/plates"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "/pwa-narrow.png",
+            "sizes": "780x1688",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Your sessions on a phone"
+        },
+        {
+            "src": "/pwa-wide.png",
+            "sizes": "2200x1600",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "Your sessions on a computer"
         }
     ]
 }

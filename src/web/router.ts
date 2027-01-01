@@ -24,6 +24,10 @@ export const router = createRouter({
             component: PublicLayout,
             children: [
                 { path: '', component: () => import('./pages/home/Home.vue') },
+                { path: 'help', component: () => import('./pages/info/Help.vue') },
+                { path: 'docs/api', component: () => import('./pages/info/ApiDocs.vue') },
+                { path: 'privacy', component: () => import('./pages/info/Privacy.vue') },
+                { path: 'terms', component: () => import('./pages/info/Terms.vue') },
                 { path: 'login', component: () => import('./pages/login/Login.vue') },
                 {
                     path: ':path(.*)*',

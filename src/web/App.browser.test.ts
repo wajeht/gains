@@ -8,9 +8,10 @@ test('can be installed', async ({ page }) => {
         '/manifest.webmanifest',
     );
     const response = await page.request.get('/manifest.webmanifest');
-    const { display, icons } = await response.json();
+    const { display, icons, screenshots } = await response.json();
     expect(display).toBe('standalone');
-    for (const { src } of icons) expect((await page.request.get(src)).ok()).toBe(true);
+    for (const { src } of [...icons, ...screenshots])
+        expect((await page.request.get(src)).ok()).toBe(true);
 });
 
 test('says when the connection is gone', async ({ page, context }) => {
