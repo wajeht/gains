@@ -6,6 +6,6 @@ export default defineConfig({
     testDir: './src/web',
     testMatch: '**/*.browser.test.ts',
     use: { baseURL },
-    workers: 1,
+    workers: 4,
     webServer: { command: 'bun src/test/server.ts', url: baseURL + '/healthz' },
 });
