@@ -13,9 +13,9 @@
 
         <!-- rpe -->
         <div class="list-group">
-          <span
+          <router-link
             to="/dashboard/tools/calculators/rpe-calculator"
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
@@ -24,23 +24,23 @@
                   Your coach give you rpe based training? We'll make it easier for you!
                 </p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- plate loader -->
-          <span
+          <router-link
             to="/dashboard/tools/calculators/plate-calculator"
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
                 <h6 class="mb-0">Plate Calculator</h6>
                 <p class="mb-0 opacity-75">You don't know what plates to load up? We got you!</p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- 1rm -->
           <router-link
@@ -56,7 +56,7 @@
                   >
                 </h6>
                 <p class="mb-0 opacity-75">
-                  Calculator your one rep max of a lift and tell your friends!
+                  Calculate your one rep max of a lift and tell your friends!
                 </p>
               </div>
               <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
@@ -64,9 +64,9 @@
           </router-link>
 
           <!-- attempt  -->
-          <span
+          <router-link
             to="/dashboard/tools/calculators/attempt-selection-calculator"
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
@@ -75,9 +75,9 @@
                   Win against your fellow competitors by making the right decision!
                 </p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
         </div>
       </div>
 
@@ -86,8 +86,9 @@
         <h5><i class="bi bi-table"></i> Reports</h5>
         <div class="list-group">
           <!-- avg -->
-          <span
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+          <router-link
+            to="/dashboard/tools/reports/average-intensity"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
@@ -96,13 +97,14 @@
                   Lifts with average intensity over a month period of time.
                 </p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- maxes -->
-          <span
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+          <router-link
+            to="/dashboard/tools/reports/maxes-over-time"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
@@ -111,22 +113,23 @@
                   Show all the lifts that significant improved over a month period of time.
                 </p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- rpe -->
-          <span
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+          <router-link
+            to="/dashboard/tools/reports/high-rpe"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
                 <h6 class="mb-0">Lifts with RPE 8 or Higher</h6>
                 <p class="mb-0 opacity-75">Lifts with rpe 8 or higher that leads into 1RM.</p>
               </div>
-              <!-- <small class=" opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- blocks -->
           <router-link
@@ -182,18 +185,18 @@
           </router-link>
 
           <!-- qr codes -->
-          <span
+          <router-link
             to="/dashboard/tools/others/access-codes"
-            class="disabled-list-group-item list-group-item list-group-item-action d-flex gap-3 py-3 text-muted"
+            class="list-group-item list-group-item-action d-flex gap-3 py-3"
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
                 <h6 class="mb-0">Access Codes</h6>
                 <p class="mb-0 opacity-75">A place to store your access codes</p>
               </div>
-              <!-- <small class="opacity-50 text-nowrap">v1</small> -->
+              <font-awesome-icon icon="angle-right" class="p-0 m-0" style="color: #3e3f3f" />
             </div>
-          </span>
+          </router-link>
 
           <!-- bodyweight -->
           <router-link
@@ -202,7 +205,7 @@
           >
             <div class="d-flex gap-2 w-100 justify-content-between">
               <div>
-                <h6 class="mb-0">Bodyweight tacker</h6>
+                <h6 class="mb-0">Bodyweight Tracker</h6>
                 <p class="mb-0 opacity-75">
                   Track your bodyweight without logging another session.
                 </p>
@@ -224,9 +227,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.disabled-list-group-item {
-  background: #f1f1f1 !important;
-}
-</style>

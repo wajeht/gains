@@ -128,6 +128,7 @@ export function deleteUserData(user_id) {
     db.update({ deleted: true }).from('logs').where({ user_id }).returning('*'),
     db.update({ deleted: true }).from('sessions').where({ user_id }).returning('*'),
     db.update({ deleted: true }).from('blocks').where({ user_id }).returning('*'),
+    db.update({ deleted: true }).from('access_codes').where({ user_id }).returning('*'),
   ]);
 }
 
@@ -140,6 +141,7 @@ export function restoreUserData(user_id) {
     db.update({ deleted: false }).from('logs').where({ user_id }).returning('*'),
     db.update({ deleted: false }).from('sessions').where({ user_id }).returning('*'),
     db.update({ deleted: false }).from('blocks').where({ user_id }).returning('*'),
+    db.update({ deleted: false }).from('access_codes').where({ user_id }).returning('*'),
   ]);
 }
 
