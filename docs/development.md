@@ -6,6 +6,7 @@ Open [localhost](http://localhost) after starting the app.
 
 - **Docker** — `make up` to start, `make check` to test, `make down` to stop.
 - **[Bun](../.bun-version)** — `bun install --frozen-lockfile` then `bun run dev`.
+  Linux only lets root use port 80, so use Docker there.
 
 ## Check your changes
 
@@ -17,3 +18,8 @@ Open [localhost](http://localhost) after starting the app.
 
 Before the first browser run, install Chromium with
 `bun run playwright install --only-shell chromium`.
+
+## Add a UI component
+
+`bunx shadcn-vue@2.9.0 add <name>` puts it in [components/ui](../src/web/components/ui).
+Undo its edits to [tailwind.css](../src/web/tailwind.css), since the content security policy blocks Google Fonts.
