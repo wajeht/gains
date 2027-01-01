@@ -6,7 +6,7 @@ import { starterExercises } from '../exercises/starter.ts';
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 
-/** What everyone may see of a user. */
+/** What everyone may see of a user, for nested queries and for plain ones. */
 export const publicColumns = {
     id: true,
     username: true,
@@ -14,11 +14,20 @@ export const publicColumns = {
     lastName: true,
     pictureUrl: true,
 } as const;
+export const publicUser = {
+    id: users.id,
+    username: users.username,
+    firstName: users.firstName,
+    lastName: users.lastName,
+    pictureUrl: users.pictureUrl,
+};
 
 export function createUsersRepository(db: Database) {
     return {
         get: (id: number) => db.select().from(users).where(eq(users.id, id)).get(),
         findByEmail: (email: string) => db.select().from(users).where(eq(users.email, email)).get(),
+        findByUsername: (username: string) =>
+            db.select().from(users).where(eq(users.username, username)).get(),
         create: (value: NewUser) =>
             db.transaction((tx) => {
                 const user = tx.insert(users).values(value).returning().get();

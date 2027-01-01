@@ -19,11 +19,12 @@ export function createSessionsService({
     }
     return {
         list: repository.list,
-        /** Other people only see finished sessions, without the private logs and the check-in. */
+        feed: (viewerId: number, people: 'everyone' | 'following', page: number) =>
+            repository.feed(people === 'following' ? { followerId: viewerId } : {}, page),
+        /** Other people only see what the user shares, and never the check-in. */
         get(viewerId: number, id: number) {
-            const session = repository.get(id);
-            const isOwner = session?.userId === viewerId;
-            if (!isOwner && !session?.endedAt) rejectMissing('session');
+            const isOwner = repository.get(id)?.userId === viewerId;
+            if (!isOwner && !repository.isShared(id)) rejectMissing('session');
             const details = repository.details(id, isOwner) ?? rejectMissing('session');
             return {
                 ...details,

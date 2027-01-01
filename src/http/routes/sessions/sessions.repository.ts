@@ -1,8 +1,17 @@
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, inArray, isNotNull, sql } from 'drizzle-orm';
 import { createPage, pageOffset, pageSize } from '../../../contracts/page.ts';
 import type { CheckInValues } from '../../../contracts/training.ts';
 import type { Database } from '../../db/index.ts';
-import { checkIns, comments, logs, sessions, sets, tags, videos } from '../../db/schema.ts';
+import {
+    checkIns,
+    comments,
+    follows,
+    logs,
+    sessions,
+    sets,
+    tags,
+    videos,
+} from '../../db/schema.ts';
 import { publicColumns } from '../users/users.repository.ts';
 
 export type Session = typeof sessions.$inferSelect;
@@ -30,12 +39,19 @@ const details = (seesPrivate: boolean) =>
             },
         },
         extras: {
+            // Drizzle leaves the table out of a column here, so this names both.
             comments:
-                sql<number>`(select count(*) from ${comments} where comments.session_id = ${sessions.id})`.as(
+                sql<number>`(select count(*) from ${comments} where comments.session_id = sessions.id)`.as(
                     'comment_count',
                 ),
         },
     }) as const;
+
+interface FeedFilter {
+    readonly userId?: number;
+    /** Only the people this user follows. */
+    readonly followerId?: number;
+}
 
 export function createSessionsRepository(db: Database) {
     const own = (userId: number, id: number) =>
@@ -49,7 +65,48 @@ export function createSessionsRepository(db: Database) {
             .run();
     }
 
+    /** Finished sessions with at least one exercise that the user shares. */
+    const shared = ({ userId, followerId }: FeedFilter) =>
+        and(
+            isNotNull(sessions.endedAt),
+            exists(
+                db
+                    .select({ id: logs.id })
+                    .from(logs)
+                    .where(and(eq(logs.sessionId, sessions.id), eq(logs.private, false))),
+            ),
+            userId ? eq(sessions.userId, userId) : undefined,
+            followerId
+                ? inArray(
+                      sessions.userId,
+                      db
+                          .select({ id: follows.followingId })
+                          .from(follows)
+                          .where(eq(follows.followerId, followerId)),
+                  )
+                : undefined,
+        );
+
     return {
+        feed(filter: FeedFilter, page: number) {
+            const rows = db.query.sessions
+                .findMany({
+                    ...details(false),
+                    where: shared(filter),
+                    orderBy: [desc(sessions.endedAt), desc(sessions.id)],
+                    limit: pageSize,
+                    offset: pageOffset(page),
+                })
+                .sync();
+            const total = db.select({ total: count() }).from(sessions).where(shared(filter)).get();
+            return createPage(rows, total?.total ?? 0);
+        },
+        isShared: (id: number) =>
+            !!db
+                .select({ id: sessions.id })
+                .from(sessions)
+                .where(and(eq(sessions.id, id), shared({})))
+                .get(),
         list(userId: number, page: number) {
             const rows = db.query.sessions
                 .findMany({

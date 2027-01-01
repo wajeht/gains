@@ -2,6 +2,7 @@ import { and, asc, desc, eq, or } from 'drizzle-orm';
 import type { Database } from '../../db/index.ts';
 import { contains } from '../../db/like.ts';
 import { users, type blocks, type exercises, type sessions } from '../../db/schema.ts';
+import { publicUser } from '../users/users.repository.ts';
 
 const limit = 10;
 
@@ -22,13 +23,7 @@ export function createSearchRepository(db: Database) {
                 .all(),
         findUsers: (text: string) =>
             db
-                .select({
-                    id: users.id,
-                    username: users.username,
-                    firstName: users.firstName,
-                    lastName: users.lastName,
-                    pictureUrl: users.pictureUrl,
-                })
+                .select(publicUser)
                 .from(users)
                 .where(
                     or(

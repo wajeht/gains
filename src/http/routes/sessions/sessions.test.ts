@@ -99,15 +99,21 @@ test('others see finished sessions without private logs and the check-in', async
     const startedAt = (await ana.get('sessions/' + id)).startedAt;
     expect(await ben.status('sessions/' + id)).toBe(404);
 
+    await ana.patch('logs/' + logId, { private: false });
+    expect(await ben.status('sessions/' + id)).toBe(404);
+
     await ana.patch('sessions/' + id, { endedAt: startedAt + hour });
+    const [squat] = (await ana.get('exercises')).slice(-1);
+    await ana.post(`sessions/${id}/logs`, { exerciseIds: [squat.id] });
     expect(await ben.get('sessions/' + id)).toMatchObject({
         isOwner: false,
         checkIn: null,
-        logs: [],
+        logs: [{ id: logId, sets: [{ weight: 225 }] }],
     });
+    expect((await ana.get('sessions/' + id)).logs).toHaveLength(2);
 
-    await ana.patch('logs/' + logId, { private: false });
-    expect((await ben.get('sessions/' + id)).logs).toMatchObject([{ sets: [{ weight: 225 }] }]);
+    await ana.patch('logs/' + logId, { private: true });
+    expect(await ben.status('sessions/' + id)).toBe(404);
     expect((await ben.get('sessions')).rows).toEqual([]);
 });
 
