@@ -1386,6 +1386,7 @@ function clearAndDismissDeleteALogModal() {
                     <iframe
                       v-if="v.youtube_embed_url"
                       :src="v.youtube_embed_url"
+                      referrerpolicy="strict-origin-when-cross-origin"
                       frameborder="0"
                       allow="
                         accelerometer;
