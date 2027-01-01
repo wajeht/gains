@@ -1,23 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import request from 'supertest';
-import jwt from 'jsonwebtoken';
-import app from '../../app.js';
 import db from '../../db/db.js';
-import { jwt_secret } from '../../config/env.js';
-import { mockGoogle, signIn, waitForDefaultExercises } from './helpers.js';
+import { as, mockGoogle, signIn, waitForDefaultExercises } from './helpers.js';
 
 const SECRETS = /google_access_token|google_refresh_token|access-token|refresh-token/;
-
-/** Calls the API as the given user. */
-function as(user_id, role = 'user') {
-  const token = jwt.sign({ user_id, role }, jwt_secret);
-  return Object.fromEntries(
-    ['get', 'post', 'patch', 'delete'].map((method) => [
-      method,
-      (url) => request(app)[method](url).set('Authorization', `Bearer ${token}`),
-    ]),
-  );
-}
 
 describe('user accounts', () => {
   let victim;
@@ -75,7 +60,7 @@ describe('user accounts', () => {
     const search = (value) => as(other.id).get('/api/v1/users').query({ search: value });
 
     expect((await search('LIFTER')).body.data).toHaveLength(2);
-    expect((await search('other@')).body.data).toHaveLength(1);
+    expect((await search('other_lifter')).body.data).toHaveLength(1);
     expect((await search("zzz' or ud.google_refresh_token like 'refresh%")).body.data).toEqual([]);
     expect((await search("O'Brien")).status).toBe(200);
   });

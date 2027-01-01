@@ -120,7 +120,7 @@ export const patchUser = [
       const exist = await UserQueries.findUserByParam({ email });
       let ok = false;
 
-      if (exist[0]?.id == req.params.id) {
+      if (exist.length === 0 || exist[0]?.id == req.params.id) {
         ok = true;
       } else {
         throw new Error('Email already exist!');
@@ -137,7 +137,7 @@ export const patchUser = [
       const exist = await UserQueries.findUserByParam({ username });
       let ok = false;
 
-      if (exist[0]?.id == req.params.id) {
+      if (exist.length === 0 || exist[0]?.id == req.params.id) {
         ok = true;
       } else {
         throw new Error('Username already exist!');
@@ -396,7 +396,7 @@ export const postFollowUser = [
     .withMessage('The following_id must be an ID!')
     .toInt()
     .custom(async (following_id, { req }) => {
-      if (following_id === req.user.user_id) {
+      if (following_id === Number(req.body.follower_id)) {
         throw new Error('you cannot follow yourself');
       }
       const user = await UserQueries.findUserById(following_id);

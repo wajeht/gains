@@ -41,8 +41,8 @@ export const postAComment = [
     .isInt()
     .withMessage('session_id  must be an ID!')
     .bail()
-    .custom(async (session_id) => {
-      const user = await SessionsQueries.getSessionBySessionId(session_id);
+    .custom(async (session_id, { req }) => {
+      const user = await SessionsQueries.getSessionBySessionId(session_id, req.user.user_id);
       if (user.length === 0) throw new Error('Session does not exist!');
       return true;
     })
@@ -58,8 +58,8 @@ export const getCommentsOfASession = [
     .isInt()
     .withMessage('session_id must be an ID!')
     .bail()
-    .custom(async (session_id) => {
-      const session = await SessionsQueries.getSessionBySessionId(session_id);
+    .custom(async (session_id, { req }) => {
+      const session = await SessionsQueries.getSessionBySessionId(session_id, req.user.user_id);
       if (session.length === 0) throw new Error('Session does not exist!');
       return true;
     })

@@ -25,6 +25,9 @@ const useUserStore = defineStore('user', {
         last_name: null,
         weight: null,
         profile_picture_url: null,
+        // optional, so left empty: a null makes the profile page ask for it
+        bio: '',
+        birth_date: '',
       },
     };
   },
@@ -37,10 +40,8 @@ const useUserStore = defineStore('user', {
           this.isLoggedIn = false;
           this.clearUserInfo();
           removeAllModal();
-          let logoutLink = '/login';
           appStore.loading = false;
-          if (isMobile()) logoutLink = '/dashboard/login';
-          this.router.push({ params: logoutLink });
+          this.redirectToLogin();
         }
         return res;
       } catch (e) {
@@ -48,7 +49,17 @@ const useUserStore = defineStore('user', {
         this.clearUserInfo();
       }
     },
-    setUserInfo({ id, username, email, first_name, last_name, weight, profile_picture_url, role }) {
+    setUserInfo({
+      id,
+      username,
+      email,
+      first_name,
+      last_name,
+      weight,
+      profile_picture_url,
+      bio,
+      role,
+    }) {
       this.user.id = id;
       this.user.username = username;
       this.user.email = email;
@@ -56,6 +67,7 @@ const useUserStore = defineStore('user', {
       this.user.last_name = last_name;
       this.user.profile_picture_url = profile_picture_url;
       this.user.weight = weight;
+      this.user.bio = bio ?? '';
       this.user.role = role;
     },
     clearUserInfo() {
@@ -67,6 +79,14 @@ const useUserStore = defineStore('user', {
       this.user.last_name = null;
       this.user.weight = null;
       this.user.profile_picture_url = null;
+      this.user.bio = '';
+      this.user.birth_date = '';
+    },
+    /** Public pages stay open; only pages that need an account send the user to log in. */
+    async redirectToLogin() {
+      await this.router.isReady();
+      if (!this.router.currentRoute.value.meta.requiredAuth) return;
+      this.router.push(isMobile() ? '/dashboard/login' : '/login');
     },
     logout() {
       const appStore = useAppStore();
@@ -74,11 +94,7 @@ const useUserStore = defineStore('user', {
       this.clearUserInfo();
       removeAllModal();
       appStore.loading = false;
-      let logoutLink = '/login';
-      if (isMobile()) {
-        logoutLink = '/dashboard/login';
-      }
-      this.router.push({ params: logoutLink });
+      this.redirectToLogin();
     },
   },
   persist: {

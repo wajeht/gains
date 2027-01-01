@@ -1,4 +1,4 @@
-import { validator, catchAsyncErrors } from '../../api.middlewares.js';
+import { authorizeUserFields, validator, catchAsyncErrors } from '../../api.middlewares.js';
 import * as MessagesController from './messages.controller.js';
 import * as MessagesValidation from './messages.validation.js';
 
@@ -19,12 +19,14 @@ messages.get(
 
 messages.post(
   '/',
+  authorizeUserFields('sender_id'),
   validator(MessagesValidation.postMessage),
   catchAsyncErrors(MessagesController.postMessage),
 );
 
 messages.patch(
   '/:message_id/read',
+  authorizeUserFields('recipient_id'),
   validator(MessagesValidation.markAsRead),
   catchAsyncErrors(MessagesController.markAsRead),
 );

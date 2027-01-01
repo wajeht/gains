@@ -4,40 +4,17 @@ import logger from '../../../utils/logger.js';
 import CustomError from '../../api.errors.js';
 
 export async function getExerciseCategories(req, res) {
-  const uid = req.query.user_id;
-
-  const all = req.query.all;
+  const uid = req.user.user_id;
   let result = null;
 
-  const is = (key) => {
-    return Object.hasOwn(req.query, key);
-  };
-
-  switch (true) {
-    case is('user_id') && is('all'):
-      result = await ExerciseCategoriesQueries.getAllExerciseCategoriesByUserId(uid); // prettier-ignore
-      if (!result.length)
-        throw new CustomError.BadRequestError(
-          `There are no all exercise categories for user id ${uid}!`,
-        ); // prettier-ignore
-      break;
-
-    case is('user_id'):
-      result = await ExerciseCategoriesQueries.getExerciseCategoriesByUserId(uid); // prettier-ignore
-      if (!result.length)
-        throw new CustomError.BadRequestError(
-          `There are no exercise categories for user id ${uid}!`,
-        ); // prettier-ignore
-      break;
-
-    default:
-      result = await ExerciseCategoriesQueries.getAllExerciseCategories();
-      if (!result.length)
-        throw new CustomError.BadRequestError(
-          `There are no exercise categories available currently!`,
-        ); // prettier-ignore
-      break;
+  if (Object.hasOwn(req.query, 'all')) {
+    result = await ExerciseCategoriesQueries.getAllExerciseCategoriesByUserId(uid);
+  } else {
+    result = await ExerciseCategoriesQueries.getExerciseCategoriesByUserId(uid);
   }
+
+  if (!result.length)
+    throw new CustomError.BadRequestError(`There are no exercise categories for user id ${uid}!`); // prettier-ignore
 
   return res.status(StatusCodes.OK).json({
     status: 'success',

@@ -1,6 +1,8 @@
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { vi } from 'vitest';
 import app from '../../app.js';
+import { jwt_secret } from '../../config/env.js';
 import db from '../../db/db.js';
 
 export const GOOGLE_USER = {
@@ -50,4 +52,15 @@ export function waitForDefaultExercises(user_id) {
     if (!exercises.length) throw new Error('No default exercises yet');
     return exercises;
   });
+}
+
+/** Calls the API as the given user. */
+export function as(user_id, role = 'user') {
+  const token = jwt.sign({ user_id, role }, jwt_secret);
+  return Object.fromEntries(
+    ['get', 'post', 'patch', 'delete'].map((method) => [
+      method,
+      (url) => request(app)[method](url).set('Authorization', `Bearer ${token}`),
+    ]),
+  );
 }

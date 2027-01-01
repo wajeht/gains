@@ -1,4 +1,9 @@
-import { authorizeAccountOwner, validator, catchAsyncErrors } from '../../api.middlewares.js';
+import {
+  authorizeAccountOwner,
+  authorizePermissions,
+  validator,
+  catchAsyncErrors,
+} from '../../api.middlewares.js';
 import * as UsersController from './users.controller.js';
 import * as UsersValidation from './users.validation.js';
 
@@ -15,7 +20,12 @@ users.get(
 
 users.get('/', validator(UsersValidation.getUsers), catchAsyncErrors(UsersController.getUsers));
 
-users.post('/', validator(UsersValidation.postUser), catchAsyncErrors(UsersController.postUser));
+users.post(
+  '/',
+  authorizePermissions('admin', 'api-admin-user'),
+  validator(UsersValidation.postUser),
+  catchAsyncErrors(UsersController.postUser),
+);
 
 users.get('/:id', validator(UsersValidation.getUser), catchAsyncErrors(UsersController.getUser));
 

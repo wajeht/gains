@@ -1,9 +1,5 @@
 import db from '../../../db/db.js';
 
-export function getAllExercises() {
-  return db.select('*').from('exercises').where({ deleted: false }).orderBy('id', 'desc');
-}
-
 export function getExerciseById(id) {
   return db.select('*').from('exercises').where({ id }).andWhere({ deleted: false });
 }

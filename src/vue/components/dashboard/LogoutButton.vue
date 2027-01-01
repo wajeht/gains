@@ -4,9 +4,11 @@ import { useRouter } from 'vue-router';
 
 import { isMobile } from '@utils/helpers.js';
 import api from '@utils/fetch-with-style.js';
+import useAppStore from '../../store/app.store.js';
 import useUserStore from '../../store/user.store.js';
 
 const router = useRouter();
+const appStore = useAppStore();
 const userStore = useUserStore();
 const loading = ref(false);
 
@@ -37,13 +39,7 @@ async function logout() {
     router.push({ path: logoutLink });
   } catch (e) {
     loading.value = false;
-    alert.type = 'danger';
-    if (Array.isArray(e)) {
-      alert.msg = e.map((cur) => cur.msg).join(' ');
-      return;
-    } else {
-      alert.msg = e;
-    }
+    appStore.showToast(Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e);
   }
 }
 </script>

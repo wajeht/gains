@@ -1,4 +1,4 @@
-import { validator, catchAsyncErrors } from '../../api.middlewares.js';
+import { authorizeRowOwner, validator, catchAsyncErrors } from '../../api.middlewares.js';
 import * as SessionsController from './sessions.controller.js';
 import * as SessionsValidation from './sessions.validation.js';
 
@@ -14,6 +14,7 @@ sessions.get(
 sessions.post(
   '/',
   validator(SessionsValidation.postCreateSession),
+  authorizeRowOwner('body', { block_id: 'blocks' }),
   catchAsyncErrors(SessionsController.postCreateSession),
 );
 
@@ -26,6 +27,8 @@ sessions.get(
 sessions.patch(
   '/:sid',
   validator(SessionsValidation.patchSession),
+  authorizeRowOwner('params', { sid: 'sessions' }),
+  authorizeRowOwner('body', { block_id: 'blocks' }),
   catchAsyncErrors(SessionsController.patchSession),
 );
 
@@ -38,6 +41,7 @@ sessions.get(
 sessions.delete(
   '/:sid',
   validator(SessionsValidation.deleteSession),
+  authorizeRowOwner('params', { sid: 'sessions' }),
   catchAsyncErrors(SessionsController.deleteSession),
 );
 

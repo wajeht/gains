@@ -4,6 +4,7 @@ import { StatusCodes } from '../../../config/status-codes.js';
 import CustomError from '../../api.errors.js';
 import logger from '../../../utils/logger.js';
 import { uploadToYouTube } from '../../../utils/youtube.js';
+import { pick } from 'lodash-es';
 import fs from 'fs';
 
 export async function createLogs(req, res) {
@@ -31,6 +32,11 @@ export async function uploadAVideo(req, res) {
     // The video goes to this user's YouTube channel, so it has to be their own.
     if (Number(user_id) !== Number(req.user.user_id)) {
       throw new CustomError.UnauthorizedError('Unauthorized to upload for this user');
+    }
+
+    const [log] = await LogsQueries.getLogById(log_id);
+    if (log.user_id !== Number(user_id) || log.session_id !== Number(session_id)) {
+      throw new CustomError.NotFoundError('Log does not exist!');
     }
 
     const title = exercise_name ? `${exercise_name} - Workout` : 'Workout Video';
@@ -81,8 +87,13 @@ export async function updatePrivateState(req, res) {
 }
 
 export async function postMultipleLogs(req, res) {
-  const logs = req.body.logs;
-  const user_id = req.body.user_id;
+  const { user_id, session_id } = req.body;
+
+  const logs = req.body.logs.map((log) => ({
+    ...pick(log, ['name', 'notes', 'exercise_id', 'collapsed', 'private', 'sets_notes_visibility']),
+    user_id,
+    session_id,
+  }));
 
   const created = await LogsQueries.createMultipleLogs(logs);
 
