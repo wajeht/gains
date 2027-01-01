@@ -49,7 +49,7 @@ export async function getExercise(req, res) {
 }
 
 export async function getExercises(req, res) {
-  const uid = req.query.user_id;
+  const uid = req.user.user_id;
   const ecid = req.query.exercise_category_id;
   const ob = req.query.order_by;
 
@@ -65,58 +65,44 @@ export async function getExercises(req, res) {
     });
   }
 
-  if (uid) {
-    let userExercises = null;
+  let userExercises = null;
 
-    if (ob === 'name') {
-      const exercises = await db
-        .select('e.*', 'ec.id as category_id', 'ec.name as category_name')
-        .from('exercises as e')
-        .innerJoin('exercise_categories as ec', 'ec.id', 'e.exercise_category_id')
-        .where('e.deleted', false)
-        .andWhere('e.user_id', uid)
-        .orderBy('ec.name', 'asc')
-        .orderBy('e.name', 'asc');
+  if (ob === 'name') {
+    const exercises = await db
+      .select('e.*', 'ec.id as category_id', 'ec.name as category_name')
+      .from('exercises as e')
+      .innerJoin('exercise_categories as ec', 'ec.id', 'e.exercise_category_id')
+      .where('e.deleted', false)
+      .andWhere('e.user_id', uid)
+      .orderBy('ec.name', 'asc')
+      .orderBy('e.name', 'asc');
 
-      const categoryMap = new Map();
-      for (const exercise of exercises) {
-        const catId = exercise.category_id;
-        if (!categoryMap.has(catId)) {
-          categoryMap.set(catId, {
-            category_id: catId,
-            category_name: exercise.category_name,
-            exercises: [],
-          });
-        }
-        categoryMap.get(catId).exercises.push(exercise);
+    const categoryMap = new Map();
+    for (const exercise of exercises) {
+      const catId = exercise.category_id;
+      if (!categoryMap.has(catId)) {
+        categoryMap.set(catId, {
+          category_id: catId,
+          category_name: exercise.category_name,
+          exercises: [],
+        });
       }
-
-      userExercises = Array.from(categoryMap.values());
-    } else {
-      userExercises = await ExercisesQueries.getExerciseByUserId(uid);
+      categoryMap.get(catId).exercises.push(exercise);
     }
 
-    if (!userExercises.length)
-      throw new CustomError.BadRequestError(`There are no exercises available for user id ${uid}!`); // prettier-ignore
-
-    return res.status(StatusCodes.OK).json({
-      status: 'success',
-      request_url: req.originalUrl,
-      message: 'The resource was returned successfully!',
-      data: userExercises,
-    });
+    userExercises = Array.from(categoryMap.values());
+  } else {
+    userExercises = await ExercisesQueries.getExerciseByUserId(uid);
   }
 
-  const exercises = await ExercisesQueries.getAllExercises();
-
-  if (!exercises.length)
-    throw new CustomError.BadRequestError(`There are no exercises available currently!`); // prettier-ignore
+  if (!userExercises.length)
+    throw new CustomError.BadRequestError(`There are no exercises available for user id ${uid}!`); // prettier-ignore
 
   return res.status(StatusCodes.OK).json({
     status: 'success',
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
-    data: exercises,
+    data: userExercises,
   });
 }
 

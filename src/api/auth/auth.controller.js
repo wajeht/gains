@@ -132,7 +132,7 @@ export async function getGoogleOAuthRedirect(req, res) {
     }
 
     const [userWithDetails] = await db
-      .select('*')
+      .select('*', 'users.id as id')
       .from('users')
       .leftJoin('user_details', 'users.id', 'user_details.user_id')
       .where({ 'users.id': user.id });
@@ -166,6 +166,7 @@ export async function getGoogleOAuthRedirect(req, res) {
         last_name: userWithDetails.last_name,
         weight: userWithDetails.weight,
         profile_picture_url: userWithDetails.profile_picture_url,
+        bio: userWithDetails.bio,
       }),
     );
 

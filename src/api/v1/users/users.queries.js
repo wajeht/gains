@@ -4,11 +4,15 @@ import dayjs from 'dayjs';
 
 const PERSONAL_COLUMNS = ['first_name', 'last_name', 'bio', 'birth_date', 'weight'];
 
-export function getAllUsers({ search, pagination = { perPage: null, currentPage: null } }) {
+export function getAllUsers({
+  search,
+  asAdmin = false,
+  pagination = { perPage: null, currentPage: null },
+}) {
   const term = `%${search}%`;
 
   let query = db
-    .select('*', 'u.deleted as deleted')
+    .select('*', 'u.id as id', 'u.deleted as deleted')
     .from('users as u')
     .leftJoin('user_details as ud', 'u.id', 'ud.user_id')
     .whereRaw(
@@ -16,9 +20,9 @@ export function getAllUsers({ search, pagination = { perPage: null, currentPage:
       ud.first_name like ?
       or ud.last_name like ?
       or u.username like ?
-      or u.email like ?
+      ${asAdmin ? 'or u.email like ?' : ''}
       `,
-      [term, term, term, term],
+      asAdmin ? [term, term, term, term] : [term, term, term],
     )
     .orderBy('u.id', 'desc')
     .paginate({
@@ -40,7 +44,7 @@ export async function createUser(body) {
         .insert({ user_id: id, verified: true, verified_at: new Date() })
         .into('user_details');
       return db
-        .select()
+        .select('*', 'users.id as id')
         .from('users')
         .leftJoin('user_details', 'users.id', 'user_details.user_id')
         .where({ 'users.id': id });
@@ -49,7 +53,7 @@ export async function createUser(body) {
 
 export function findUserById(id) {
   return db
-    .select('*')
+    .select('*', 'users.id as id')
     .from('users')
     .leftJoin('user_details', 'users.id', 'user_details.user_id')
     .where({ 'users.id': id });

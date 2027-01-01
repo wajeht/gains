@@ -11,7 +11,3 @@ export function getBlockByBlockId(bid) {
 export function getBlocksByUserId(uid) {
   return db.select('*').from('blocks').where({ user_id: uid }).orderBy('id', 'desc');
 }
-
-export function getAllBlocks() {
-  return db.select('*').from('blocks');
-}

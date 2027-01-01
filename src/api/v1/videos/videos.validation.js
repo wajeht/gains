@@ -8,8 +8,8 @@ export const getVideo = [
     .withMessage('The video id must not be empty!')
     .isInt()
     .withMessage('The video id must be an ID!')
-    .custom(async (value) => {
-      const video = await VideosQueries.findVideoById(value);
+    .custom(async (value, { req }) => {
+      const video = await VideosQueries.findVideoById(value, req.user.user_id);
       if (video.length === 0) throw new Error('Video does not exist!');
     })
     .toInt(),

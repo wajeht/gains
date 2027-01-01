@@ -6,7 +6,7 @@ export function createComment(body) {
 
 export function getCommentsBySessionId(session_id) {
   return db
-    .select('*', 'users.created_at as created_at', 'comments.id as id')
+    .select('comments.*', 'users.username')
     .from('comments')
     .innerJoin('users', 'users.id', 'comments.user_id')
     .where({ session_id: session_id })

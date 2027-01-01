@@ -1,6 +1,7 @@
 import * as SetsQueries from './sets.queries.js';
 import logger from '../../../utils/logger.js';
 import { StatusCodes } from '../../../config/status-codes.js';
+import CustomError from '../../api.errors.js';
 
 export async function postSet(req, res) {
   const body = req.body;

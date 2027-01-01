@@ -3,7 +3,7 @@ import * as VideosQueries from './videos.queries.js';
 
 export async function getVideo(req, res) {
   const id = req.params.id;
-  const video = await VideosQueries.findVideoById(id);
+  const video = await VideosQueries.findVideoById(id, req.user.user_id);
 
   res.status(StatusCodes.OK).json({
     status: 'success',

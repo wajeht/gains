@@ -4,23 +4,7 @@ import * as BlocksQueries from './blocks.queries.js';
 import logger from '../../../utils/logger.js';
 
 export async function getBlocks(req, res) {
-  const uid = req.query.user_id;
-
-  if (uid) {
-    const usersBlocks = await BlocksQueries.getBlocksByUserId(uid);
-
-    return res.status(StatusCodes.OK).json({
-      status: 'success',
-      request_url: req.originalUrl,
-      message: 'The resource was returned successfully!',
-      data: usersBlocks,
-    });
-  }
-
-  const blocks = await BlocksQueries.getAllBlocks();
-
-  if (!blocks.length)
-    throw new CustomError.BadRequestError(`There are no blocks available currently!`); // prettier-ignore
+  const blocks = await BlocksQueries.getBlocksByUserId(req.user.user_id);
 
   return res.status(StatusCodes.OK).json({
     status: 'success',

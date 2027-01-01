@@ -206,14 +206,18 @@ export const postMultipleLogs = [
       return true;
     })
     .toInt(),
-  // body('logs')
-  //   .trim()
-  //   .notEmpty()
-  //   .withMessage('logs id must not be empty!')
-  //   .custom(async (logs) => {
-  //     // validate
-  //     return true;
-  //   }),
+  body('logs')
+    .isArray({ min: 1 })
+    .withMessage('logs must not be empty!')
+    .bail()
+    .custom(async (logs, { req }) => {
+      for (const log of logs) {
+        const [exercise] = await ExercisesQueries.getExerciseById(Number(log?.exercise_id));
+        if (exercise?.user_id !== req.user.user_id) throw new Error('exercise_id does not exist!');
+        if (!log.name) throw new Error('log name must not be empty!');
+      }
+      return true;
+    }),
 ];
 
 export const deleteALog = [
@@ -228,8 +232,8 @@ export const deleteALog = [
     .toInt()
     .custom(async (id, { req }) => {
       const log = await LogsQueries.getLogById(id);
-      if (req.user.user_id !== log[0].user_id) throw new Error('You are not authorized to delete this!'); // prettier-ignore
       if (log.length === 0) throw new Error('Log does not exist!');
+      if (req.user.user_id !== log[0].user_id) throw new Error('You are not authorized to delete this!'); // prettier-ignore
       return true;
     })
     .toInt(),

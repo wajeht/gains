@@ -52,7 +52,7 @@ export async function patchSession(req, res) {
 
 export async function getSession(req, res) {
   const sid = req.params.sid;
-  const session = await SessionQueries.getSessionBySessionId(sid);
+  const session = await SessionQueries.getSessionBySessionId(sid, req.user.user_id);
 
   if (!session.length)
     throw new CustomError.BadRequestError(`There are no session available for session id ${sid}!`); // prettier-ignore
@@ -103,7 +103,7 @@ export async function deleteSession(req, res) {
 
 export async function getSessionsWithVideos(req, res) {
   const user_id = req.params.user_id;
-  const sessions = await SessionQueries.sessionsWithVideosByUserId(user_id);
+  const sessions = await SessionQueries.sessionsWithVideosByUserId(user_id, req.user.user_id);
 
   res.status(StatusCodes.OK).json({
     status: 'success',

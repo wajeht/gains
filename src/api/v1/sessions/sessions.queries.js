@@ -80,13 +80,23 @@ export async function getSessionsByUserId(
   return sessions;
 }
 
-export async function getSessionBySessionId(sid) {
+/**
+ * With a `viewer_id`, other people's sessions are only returned once finished, and without their
+ * private logs.
+ */
+export async function getSessionBySessionId(sid, viewer_id = null) {
+  const owned = await db('sessions').where({ id: sid }).first();
+  const isVisitor = viewer_id !== null && owned?.user_id !== Number(viewer_id);
+
+  if (isVisitor && !owned?.end_date) return [];
+
   // Get logs with their sets and videos
   const logs = await db
     .select('logs.*')
     .from('logs')
     .where('logs.session_id', sid)
     .andWhere('logs.deleted', false)
+    .modify((query) => isVisitor && query.andWhere('logs.private', false))
     .orderBy('logs.id', 'asc');
 
   // Get sets and videos for each log
@@ -200,26 +210,34 @@ export async function updateSession(sid, uid, body) {
   return [updatedData];
 }
 
-export async function sessionsWithVideosByUserId(user_id) {
+export async function sessionsWithVideosByUserId(user_id, viewer_id) {
+  const isVisitor = Number(user_id) !== Number(viewer_id);
+
   // Get sessions that have videos
   const sessions = await db
     .select('ss.*')
     .from('sessions as ss')
     .innerJoin('videos as v', 'v.session_id', 'ss.id')
+    .innerJoin('logs as l', 'l.id', 'v.log_id')
     .where('ss.user_id', user_id)
     .andWhere('v.deleted', false)
     .andWhere('ss.deleted', false)
+    .modify((query) => {
+      if (isVisitor) query.whereNotNull('ss.end_date').andWhere('l.private', false);
+    })
     .groupBy('ss.id')
     .orderBy('ss.id', 'desc');
 
   // Get videos for each session
   for (const session of sessions) {
     const videos = await db
-      .select('*')
+      .select('videos.*')
       .from('videos')
-      .where('session_id', session.id)
-      .andWhere('deleted', false)
-      .orderBy('id', 'asc');
+      .innerJoin('logs', 'logs.id', 'videos.log_id')
+      .where('videos.session_id', session.id)
+      .andWhere('videos.deleted', false)
+      .modify((query) => isVisitor && query.andWhere('logs.private', false))
+      .orderBy('videos.id', 'asc');
     session.videos = videos;
   }
 

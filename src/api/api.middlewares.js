@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import db from '../db/db.js';
 import { jwt_secret } from '../config/env.js';
 import { validationResult } from 'express-validator';
 import CustomError from './api.errors.js';
@@ -72,6 +73,40 @@ export const authorizeAccountOwner = (param) => {
     if (Number(req.params[param]) === Number(req.user.user_id) || isAdmin(req.user)) return next();
     next(new CustomError.UnauthorizedError('Unauthorized to access this account'));
   };
+};
+
+/** Rejects requests that name another user in any of these query or body fields. */
+export const authorizeUserFields = (...fields) => {
+  return (req, res, next) => {
+    for (const source of [req.query, req.body]) {
+      for (const field of fields) {
+        const user_id = source?.[field];
+        if (user_id !== undefined && Number(user_id) !== Number(req.user.user_id)) {
+          return next(new CustomError.UnauthorizedError('Unauthorized to act as another user'));
+        }
+      }
+    }
+    next();
+  };
+};
+
+/**
+ * Only lets users through to rows they own, e.g. `authorizeRowOwner('params', { id: 'sets' })`.
+ * Goes after the validator. Responds as if the row doesn't exist, because the web app signs
+ * users out on a 403.
+ */
+export const authorizeRowOwner = (source, tables) => {
+  return catchAsyncErrors(async (req, res, next) => {
+    for (const [field, table] of Object.entries(tables)) {
+      const id = req[source]?.[field];
+      if (id === undefined) continue;
+      const row = await db(table)
+        .where({ id: Number(id), user_id: req.user.user_id })
+        .first();
+      if (!row) throw new CustomError.NotFoundError(`${field} does not exist!`);
+    }
+    next();
+  });
 };
 
 export const validator = (schemas) => {

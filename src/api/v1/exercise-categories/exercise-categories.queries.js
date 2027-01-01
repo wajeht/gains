@@ -1,9 +1,5 @@
 import db from '../../../db/db.js';
 
-export function getAllExerciseCategories() {
-  return db.select('*').from('exercise_categories').orderBy('id', 'desc');
-}
-
 export async function getExerciseCategoriesByUserId(uid) {
   return await db('exercise_categories as ec')
     .select('ec.*')

@@ -7,6 +7,16 @@ import { omit } from 'lodash-es';
 import * as JobsServices from '../../../services/job.services.js';
 import db from '../../../db/db.js';
 
+const PRIVATE_COLUMNS = ['email', 'birth_date', 'profile_picture_path', 'verified_at'];
+
+/** Hides personal details from everyone but the user themselves and admins. */
+function visibleTo(viewer) {
+  return (user) => {
+    if (user.id === Number(viewer.user_id) || isAdmin(viewer)) return user;
+    return omit(user, PRIVATE_COLUMNS);
+  };
+}
+
 export async function getCheckAuthentication(req, res) {
   res.status(StatusCodes.OK).json({
     status: 'success',
@@ -43,13 +53,17 @@ export async function getUsers(req, res) {
     currentPage: currentPage ?? null,
   };
 
-  const users = await UsersQueries.getAllUsers({ pagination, search });
+  const users = await UsersQueries.getAllUsers({
+    pagination,
+    search,
+    asAdmin: isAdmin(req.user),
+  });
 
   return res.status(StatusCodes.OK).json({
     status: 'success',
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
-    data: users.data,
+    data: users.data.map(visibleTo(req.user)),
     pagination: users.pagination,
   });
 }
@@ -62,7 +76,7 @@ export async function getUser(req, res) {
     status: 'success',
     request_url: req.originalUrl,
     message: 'The resource was returned successfully!',
-    data: user,
+    data: user.map(visibleTo(req.user)),
   });
 }
 
@@ -86,7 +100,7 @@ export async function deleteUser(req, res) {
 
   logger.info(`UserID: ${id} has disabled their account!`);
 
-  if (user.id === req.user.user_id) {
+  if (user[0].id === Number(req.user.user_id)) {
     res.cookie('token', '', {
       httpOnly: true,
       expires: new Date(Date.now()),
@@ -222,7 +236,18 @@ export async function postFollowUser(req, res) {
   const { follower_id } = req.body;
   const { following_id } = req.params;
 
+  const user_id = Number(req.user.user_id);
+
+  // Besides following others, users can remove someone who follows them.
+  if (Number(follower_id) !== user_id && Number(following_id) !== user_id) {
+    throw new CustomError.UnauthorizedError('Unauthorized to act as another user');
+  }
+
   const existing = await db('follows').where({ follower_id, following_id }).first();
+
+  if (!existing && Number(follower_id) !== user_id) {
+    throw new CustomError.NotFoundError('This user does not follow you!');
+  }
 
   if (existing) {
     await db('follows').where({ follower_id, following_id }).del();
@@ -258,7 +283,7 @@ export async function getCheckFollowing(req, res) {
 
 export async function getUserFollowers(req, res) {
   const [user] = await db
-    .select('*')
+    .select('*', 'users.id as id')
     .from('users')
     .rightJoin('user_details', 'users.id', '=', 'user_details.user_id')
     .where({ 'users.id': req.params.user_id });
@@ -266,13 +291,13 @@ export async function getUserFollowers(req, res) {
   const followings = await db('follows')
     .join('users', 'follows.following_id', '=', 'users.id')
     .join('user_details', 'users.id', '=', 'user_details.user_id')
-    .select('users.*', 'user_details.*')
+    .select('users.*', 'user_details.*', 'users.id as id')
     .where('follows.follower_id', req.params.user_id);
 
   const followers = await db('follows')
     .join('users', 'follows.follower_id', '=', 'users.id')
     .join('user_details', 'users.id', '=', 'user_details.user_id')
-    .select('users.*', 'user_details.*')
+    .select('users.*', 'user_details.*', 'users.id as id')
     .where('follows.following_id', req.params.user_id);
 
   res.status(StatusCodes.OK).json({
@@ -282,9 +307,9 @@ export async function getUserFollowers(req, res) {
     data: [
       {
         user: {
-          ...user,
-          followers,
-          followings,
+          ...visibleTo(req.user)(user),
+          followers: followers.map(visibleTo(req.user)),
+          followings: followings.map(visibleTo(req.user)),
         },
       },
     ],
