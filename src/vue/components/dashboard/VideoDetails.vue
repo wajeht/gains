@@ -259,6 +259,7 @@ async function postAComment() {
                 <div class="video-wrapper ratio ratio-16x9">
                   <iframe
                     :src="log?.videos[0].youtube_embed_url"
+                    referrerpolicy="strict-origin-when-cross-origin"
                     frameborder="0"
                     allow="
                       accelerometer;
