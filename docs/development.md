@@ -9,10 +9,11 @@ Open [localhost](http://localhost) after starting the app.
 
 ## Check your changes
 
-| Command                | What it does                                                  |
-| ---------------------- | ------------------------------------------------------------- |
-| `bun run check`        | Check types, lint, formatting and unit and integration tests. |
-| `bun run test:browser` | Build the app and run Playwright against it.                  |
+| Command                | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `bun run check`        | Check types, lint, formatting and unit and integration tests.               |
+| `bun run db:generate`  | Generate a migration after changing the [schema](../src/http/db/schema.ts). |
+| `bun run test:browser` | Build the app and run Playwright against it.                                |
 
 Before the first browser run, install Chromium with
 `bun run playwright install --only-shell chromium`.
