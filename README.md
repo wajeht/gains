@@ -7,6 +7,7 @@ attach lifting videos and see whether your training is working.
 
 ## Docs
 
+- [Architecture](./docs/architecture.md)
 - [Development guide](./docs/development.md)
 - [Contribution guide](./docs/contribution.md)
 

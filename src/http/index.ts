@@ -1,6 +1,7 @@
 import { join } from 'path';
 import { devApiPort, serverConfig } from './config.ts';
 import { createContext } from './context.ts';
+import { createGoogle } from './google.ts';
 import { createLogger } from './logger.ts';
 import { createHttpServer } from './server.ts';
 
@@ -16,7 +17,17 @@ if (!parsed.success) {
 const config = parsed.data;
 const production = Bun.env.NODE_ENV === 'production';
 const server = createHttpServer({
-    context: createContext({ databaseFile: config.DATABASE_FILE, logger }),
+    context: createContext({
+        databaseFile: config.DATABASE_FILE,
+        logger,
+        adminEmail: config.ADMIN_EMAIL,
+        secureCookies: config.APP_URL.startsWith('https:'),
+        google: createGoogle({
+            clientId: config.GOOGLE_CLIENT_ID,
+            clientSecret: config.GOOGLE_CLIENT_SECRET,
+            redirectUrl: new URL('/api/auth/google/redirect', config.APP_URL).href,
+        }),
+    }),
     logger,
     hostname: config.HOST,
     port: production ? 80 : devApiPort,

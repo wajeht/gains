@@ -1,0 +1,33 @@
+import { eq } from 'drizzle-orm';
+import type { Database } from '../../db/index.ts';
+import { categories, exercises, users } from '../../db/schema.ts';
+import { starterExercises } from '../exercises/starter.ts';
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+
+export function createUsersRepository(db: Database) {
+    return {
+        get: (id: number) => db.select().from(users).where(eq(users.id, id)).get(),
+        findByEmail: (email: string) => db.select().from(users).where(eq(users.email, email)).get(),
+        create: (value: NewUser) =>
+            db.transaction((tx) => {
+                const user = tx.insert(users).values(value).returning().get();
+                for (const [category, names] of Object.entries(starterExercises)) {
+                    const { id: categoryId } = tx
+                        .insert(categories)
+                        .values({ userId: user.id, name: category })
+                        .returning()
+                        .get();
+                    tx.insert(exercises)
+                        .values(names.map((name) => ({ userId: user.id, categoryId, name })))
+                        .run();
+                }
+                return user;
+            }),
+        update: (id: number, value: Partial<NewUser>) =>
+            db.update(users).set(value).where(eq(users.id, id)).returning().get(),
+    };
+}
+
+export type UsersRepository = ReturnType<typeof createUsersRepository>;
