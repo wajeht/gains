@@ -1,32 +1,25 @@
-FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS dependencies
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS bun
+WORKDIR /app
 
-RUN apk update && apk add --no-cache ffmpeg curl
+FROM bun AS dependencies
+COPY package.json bun.lock bunfig.toml ./
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
 
-WORKDIR /usr/src/app
-
-COPY --chown=node:node package*.json ./
-
-RUN npm ci
-
-# Local development only. compose.yaml targets this stage and mounts the source over /usr/src/app.
 FROM dependencies AS dev
 
+FROM dependencies AS build
+COPY tsconfig*.json vite.config.ts ./
+COPY src ./src
+COPY public ./public
+RUN bun run build
+
+FROM bun AS runtime
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=80
+RUN mkdir /data && chown bun:bun /data
+COPY --from=build /app/dist/client ./dist/client
+COPY --from=build /app/dist/server/server.js ./dist/server/server.js
+USER bun
 EXPOSE 80
-
-HEALTHCHECK CMD curl -f http://localhost:80/healthz || exit 1
-
-CMD ["npm", "run", "dev:hmr"]
-
-FROM dependencies
-
-COPY --chown=node:node ./ ./
-
-RUN npm run build
-
-USER node
-
-EXPOSE 80
-
-HEALTHCHECK CMD curl -f http://localhost:80/healthz || exit 1
-
-CMD ["npm", "run", "start"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:' + Bun.env.PORT + '/healthz'); process.exit(r.ok ? 0 : 1)"]
+CMD ["bun", "dist/server/server.js"]

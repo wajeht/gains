@@ -1,21 +1,15 @@
-# Gains
+# 💪 Gains
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Open Source Love svg1](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/wajeht/gains)
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-All in one tools to help strength athletes load the right amount of training dosage!
-
-> [!WARNING]
-> **This codebase is no longer actively maintained.** The package will continue working, but support and changes are no longer provided.
+Gains is a training log for strength athletes. Plan blocks, log every set,
+attach lifting videos and see whether your training is working.
 
 ## Docs
 
-- See [DEVELOPMENT](./docs/GETTING_STARTED.md) for `development` guide.
-- See [CONTRIBUTION](./docs/CONTRIBUTION.md) for `contribution` guide.
-- See [CODE OF CONDUCT](./docs/CODE_OF_CONDUCT.md) for `code of conduct`.
-
-For an isolated deployment, set `NODE_USE_ENV_PROXY=1`, `HTTP_PROXY` and `HTTPS_PROXY` for web requests, and `SMTP_PROXY` for email (HTTP CONNECT). The proxy must allow the configured mail server and port. Leave `SMTP_PROXY` unset for direct SMTP.
+- [Development guide](./docs/development.md)
+- [Contribution guide](./docs/contribution.md)
 
 ## License
 
-Distributed under the MIT License © [wajeht](https://github.com/wajeht). See [LICENSE](./LICENSE) for more information.
+Distributed under the [MIT License](./LICENSE) © [wajeht](https://github.com/wajeht).

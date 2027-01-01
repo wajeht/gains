@@ -1,30 +1,26 @@
-up-d:
-	docker compose --env-file ./.env down -v --rmi all
-	docker compose --env-file ./.env up -d --build
+DC := docker compose --profile dev
+EXEC := $(DC) exec dev
 
-build:
-	docker compose --env-file ./.env down -v --rmi all
-	docker compose --env-file ./.env up --build
+.PHONY: up up-d down restart log shell test lint format typecheck build check
 
 up:
-	docker compose --env-file ./.env up
+	@$(DC) up --build --renew-anon-volumes dev
+
+up-d:
+	@$(DC) up --build --renew-anon-volumes --wait -d dev
 
 down:
-	docker compose --env-file ./.env down
+	@$(DC) down
 
-clean:
-	docker compose down --rmi all --volumes --remove-orphans
+restart:
+	@$(DC) restart dev
+
+log:
+	@$(DC) logs -f dev
 
 shell:
-	docker compose exec gains sh
+	@$(EXEC) sh
 
-migrate:
-	docker compose exec gains sh -c 'npm run migrate:latest'
+test lint format typecheck build check:
+	@$(EXEC) bun run $@
 
-seed:
-	docker compose exec gains sh -c 'npm run seed:run'
-
-fix-git:
-	@git rm -r --cached . -f
-	@git add .
-	@git commit -m "Untrack files in .gitignore"

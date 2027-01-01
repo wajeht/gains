@@ -1,27 +1,19 @@
 {
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "Preserve",
-    "moduleResolution": "Bundler",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"],
-    "paths": {
-      "@/*": ["./src/vue/*"],
-      "@utils/*": ["./src/utils/*"]
+    "compilerOptions": {
+        "target": "ES2024",
+        "module": "ESNext",
+        "types": ["bun"],
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true,
+        "verbatimModuleSyntax": true,
+        "moduleResolution": "Bundler",
+        "noEmit": true,
+        "allowImportingTsExtensions": true
     },
-
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "skipLibCheck": true,
-
-    // Node runs the files as they are, so they can only use types it can strip.
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "allowUmdGlobalAccess": true,
-    "verbatimModuleSyntax": true
-  },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+    "include": ["src/**/*.ts", "*.config.ts"],
+    "exclude": ["src/web"]
 }
