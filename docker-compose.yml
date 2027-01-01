@@ -28,6 +28,7 @@ services:
             - '127.0.0.1:8080:8080'
         environment:
             HOST: 0.0.0.0
+            DATABASE_FILE: /data/gains.sqlite
         volumes:
             - .:/app
             - /app/node_modules

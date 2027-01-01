@@ -21,6 +21,7 @@ bun test
 bun run test:coverage
 bun run test:browser
 bun run build
+bun run db:generate
 make up
 make down
 ```
@@ -32,6 +33,7 @@ make down
 
 - `src/http/`: Bun + Hono server. [Context](src/http/context.ts) connects
   [routes](src/http/routes) to services and database queries.
+- `src/http/db/`: Drizzle schema and SQL migrations.
 - `src/contracts/`: shared request contracts validated with Zod.
 - `src/web/`: Vue app. [Routes](src/web/router.ts) connect pages.
 
@@ -54,6 +56,7 @@ Always nouns. Never `get`/`build` prefix.
 
 - Prefer `export function` declarations
 - Avoid classes; use factory functions (`createX`)
+- Database changes need a migration
 - No default exports
 - Import with explicit `.ts` extensions; the project uses `allowImportingTsExtensions`
 - Keep business logic in services; keep HTTP-specific logic in routes

@@ -1,7 +1,7 @@
 DC := docker compose --profile dev
 EXEC := $(DC) exec dev
 
-.PHONY: up up-d down restart log shell test lint format typecheck build check
+.PHONY: up up-d down restart log shell test lint format typecheck build check db-generate
 
 up:
 	@$(DC) up --build --renew-anon-volumes dev
@@ -24,3 +24,5 @@ shell:
 test lint format typecheck build check:
 	@$(EXEC) bun run $@
 
+db-generate:
+	@$(EXEC) bun run db:generate

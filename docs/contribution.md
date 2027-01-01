@@ -8,6 +8,7 @@ Start with the [development guide](./development.md).
 - Pass dependencies into factory functions. Wire them in the
   [server context](../src/http/context.ts).
 - Update [shared contracts](../src/contracts) alongside their callers.
+- Include the migration with a change to the [schema](../src/http/db/schema.ts).
 
 ## Pull requests
 

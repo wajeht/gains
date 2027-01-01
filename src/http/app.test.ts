@@ -5,13 +5,26 @@ import { join } from 'path';
 import { createApp } from './app.ts';
 import { createContext } from './context.ts';
 
-const context = createContext({ logger: { info: vi.fn(), error: vi.fn() } });
+const context = createContext({
+    databaseFile: ':memory:',
+    logger: { info: vi.fn(), error: vi.fn() },
+});
 
 test.each(['/healthz', '/api/health'])('%s reports a healthy server', async (path) => {
     const response = await createApp(context).request(path);
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toEqual({ status: 'ok' });
+});
+
+test('an unavailable database returns 503 without exposing the error', async () => {
+    const error = vi.fn();
+    const closed = createContext({ databaseFile: ':memory:', logger: { info: vi.fn(), error } });
+    closed.close();
+    const response = await createApp(closed).request('/healthz');
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ status: 'unavailable' });
+    expect(error).toHaveBeenCalledWith('health.database.failed');
 });
 
 test('unknown API paths answer with JSON', async () => {
