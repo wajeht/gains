@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite-plus';
 import { devApiPort, serverConfig } from './src/http/config.ts';
 
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => {
         root: 'src/web',
         plugins: [vue(), tailwindcss()],
         publicDir: '../../public',
+        resolve: { alias: { '@': resolve('src/web') } },
         server: {
             host: config.HOST,
             port: 80,
@@ -37,7 +39,8 @@ export default defineConfig(({ mode }) => {
                 'typescript/no-non-null-assertion': 'error',
                 'import/first': 'error',
             },
-            ignorePatterns: ['dist/**', 'src/http/db/migrations/**'],
+            // The components in `ui` come from shadcn-vue as they are.
+            ignorePatterns: ['dist/**', 'src/http/db/migrations/**', 'src/web/components/ui/**'],
         },
         fmt: {
             tabWidth: 4,
