@@ -77,7 +77,11 @@ test('connects YouTube and uploads a video', async ({ page }) => {
         buffer: Buffer.from('not really a video'),
     });
     await expect(page.getByText('Video uploaded')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Play Medium grip bench press' })).toBeVisible();
+    await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ body: '' }));
+    await page.getByRole('button', { name: 'Play Medium grip bench press' }).click();
+    await expect(page.locator('iframe')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove video' })).toBeHidden();
+    await page.reload();
 
     await page.getByRole('button', { name: 'Remove video' }).click();
     await page

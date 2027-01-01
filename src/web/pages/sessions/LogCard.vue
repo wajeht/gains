@@ -101,8 +101,12 @@ async function removeVideo(id: number) {
         <SetTable v-if="log.sets.length" :sets="log.sets" :editable="isOwner" @edit="editSet" />
         <p v-else-if="!isOwner" class="text-muted-foreground text-sm">No sets.</p>
         <div v-if="log.videos.length" class="mt-3 grid gap-3 sm:grid-cols-2">
-            <div v-for="video in log.videos" :key="video.id" class="relative">
-                <VideoPlayer :youtube-id="video.youtubeId" :title="log.exercise.name" />
+            <VideoPlayer
+                v-for="video in log.videos"
+                :key="video.id"
+                :youtube-id="video.youtubeId"
+                :title="log.exercise.name"
+            >
                 <Button
                     v-if="isOwner"
                     size="icon-sm"
@@ -112,7 +116,7 @@ async function removeVideo(id: number) {
                     @click="removeVideo(video.id)"
                     ><X
                 /></Button>
-            </div>
+            </VideoPlayer>
         </div>
         <div v-if="isOwner" class="mt-4 grid gap-4">
             <AddSet :log="log" />
