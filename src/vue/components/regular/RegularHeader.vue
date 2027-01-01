@@ -1,11 +1,35 @@
 <script setup>
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import useAppStore from '../../store/app.store.js';
 import useUserStore from '../../store/user.store.js';
 
 const appStore = useAppStore();
 const userStore = useUserStore();
 
-const admin = userStore.user.role === 'admin' && userStore.isLoggedIn;
+const route = useRoute();
+
+const links = computed(() => {
+  const { isLoggedIn, user } = userStore;
+
+  return [
+    { name: 'Features', to: '/features', active: route.name === 'Features', show: true },
+    {
+      name: 'Contact',
+      href: 'https://github.com/wajeht/gains/issues',
+      mobileOnly: true,
+      show: true,
+    },
+    {
+      name: 'Admin',
+      to: '/admin',
+      active: route.path.startsWith('/admin'),
+      show: isLoggedIn && user.role === 'admin',
+    },
+    { name: 'App', to: `/dashboard/profile/${user.username}`, show: isLoggedIn },
+    { name: 'Login', to: '/login', active: route.name === 'Login', show: !isLoggedIn },
+  ].filter(({ show }) => show);
+});
 </script>
 
 <template>
@@ -43,42 +67,12 @@ const admin = userStore.user.role === 'admin' && userStore.isLoggedIn;
       <div id="nav">
         <!-- links -->
         <ul id="links" class="nav nav-pills">
-          <!-- features -->
-          <li class="nav-item">
+          <li v-for="link in links.filter((l) => !l.mobileOnly)" :key="link.name" class="nav-item">
             <router-link
-              to="/features"
+              :to="link.to"
               class="nav-link link-dark"
-              :class="{ active: $route.name === 'Features' }"
-              >Features</router-link
-            >
-          </li>
-
-          <!-- admin -->
-          <li v-if="admin" class="nav-item">
-            <router-link
-              to="/admin"
-              class="nav-link link-dark"
-              :class="{ active: $route.path.includes('/admin') }"
-              >Admin</router-link
-            >
-          </li>
-
-          <!-- app -->
-          <li v-if="userStore.isLoggedIn" class="nav-item">
-            <router-link
-              :to="`/dashboard/profile/${userStore.user.username}`"
-              class="nav-link link-dark"
-              >App</router-link
-            >
-          </li>
-
-          <!-- login -->
-          <li v-if="!userStore.isLoggedIn" class="nav-item">
-            <router-link
-              to="/login"
-              class="nav-link link-dark"
-              :class="{ active: $route.name === 'Login' }"
-              >Login</router-link
+              :class="{ active: link.active }"
+              >{{ link.name }}</router-link
             >
           </li>
 
@@ -92,54 +86,25 @@ const admin = userStore.user.role === 'admin' && userStore.isLoggedIn;
         </ul>
 
         <!-- mobile menu -->
-        <!-- TODO! refactor this -->
         <div id="mobile-menu" class="dropdown">
           <span role="button" data-bs-toggle="dropdown">
             <h1 class="cursor-pointer"><i class="bi bi-list"></i></h1>
           </span>
           <ul class="dropdown-menu shadow">
-            <!-- features -->
-            <li class="nav-item">
-              <router-link
-                to="/features"
-                class="nav-link link-dark dropdown-item"
-                :class="{ active: $route.name === 'Features' }"
-                >Features</router-link
-              >
-            </li>
-
-            <!-- contact -->
-            <li class="nav-item">
+            <li v-for="link in links" :key="link.name" class="nav-item">
               <a
-                href="https://github.com/wajeht/gains/issues"
+                v-if="link.href"
+                :href="link.href"
                 target="_blank"
                 class="nav-link link-dark dropdown-item"
-                >Contact</a
+                >{{ link.name }}</a
               >
-            </li>
-
-            <!-- admin -->
-            <li v-if="admin" class="nav-item">
               <router-link
-                to="/admin"
+                v-else
+                :to="link.to"
                 class="nav-link link-dark dropdown-item"
-                :class="{ active: $route.path.includes('/admin') }"
-                >Admin</router-link
-              >
-            </li>
-
-            <!-- app -->
-            <li v-if="userStore.isLoggedIn" class="nav-item">
-              <router-link to="/login" class="nav-link link-dark dropdown-item">App</router-link>
-            </li>
-
-            <!-- login -->
-            <li v-if="!userStore.isLoggedIn" class="nav-item">
-              <router-link
-                to="/login"
-                class="nav-link link-dark dropdown-item"
-                :class="{ active: $route.name === 'Login' }"
-                >Login</router-link
+                :class="{ active: link.active }"
+                >{{ link.name }}</router-link
               >
             </li>
           </ul>

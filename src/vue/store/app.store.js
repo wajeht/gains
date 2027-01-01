@@ -47,7 +47,15 @@ const useAppStore = defineStore('app', {
   },
   persist: {
     storage: window.localStorage,
-    pick: ['numberOfSessionsPerWeek', 'unit', 'appVersion', 'community', 'darkMode'],
+    // redirect_url has to survive the trip to Google
+    pick: [
+      'numberOfSessionsPerWeek',
+      'unit',
+      'appVersion',
+      'community',
+      'darkMode',
+      'redirect_url',
+    ],
   },
 });
 
