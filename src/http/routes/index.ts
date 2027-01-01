@@ -18,6 +18,8 @@ import { createCommentsRoutes, createSessionCommentsRoutes } from './comments/in
 import { createFeedRoutes } from './feed/index.ts';
 import { createMessagesRoutes } from './messages/index.ts';
 import { createUsersRoutes } from './users/index.ts';
+import { createAccountRoutes } from './account/index.ts';
+import { createAdminRoutes } from './admin/index.ts';
 import { apiErrorHandler, rejectApiKeys, requestLogger, requireUser } from './middleware.ts';
 
 export function createApi(context: AppContext) {
@@ -44,6 +46,10 @@ export function createApi(context: AppContext) {
         .route('/messages', createMessagesRoutes(context))
         .route('/users', createUsersRoutes(context))
         .route('/videos', createVideosRoutes(context))
+        .use('/account/*', rejectApiKeys)
+        .use('/admin/*', rejectApiKeys)
         .use('/api-keys/*', rejectApiKeys)
+        .route('/account', createAccountRoutes(context))
+        .route('/admin', createAdminRoutes(context))
         .route('/api-keys', createApiKeysRoutes(context));
 }

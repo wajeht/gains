@@ -7,10 +7,12 @@ import { createFakeGoogle, setupApp } from '../test/helpers/app.ts';
 import { createContext } from './context.ts';
 
 const google = createFakeGoogle();
+const mailer = { send: vi.fn() };
 
 const context = createContext({
     databaseFile: ':memory:',
     google,
+    mailer,
     logger: { info: vi.fn(), error: vi.fn() },
 });
 
@@ -26,6 +28,7 @@ test('an unavailable database returns 503 without exposing the error', async () 
     const closed = createContext({
         databaseFile: ':memory:',
         google,
+        mailer,
         logger: { info: vi.fn(), error },
     });
     closed.close();

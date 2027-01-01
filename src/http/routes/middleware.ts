@@ -67,3 +67,8 @@ export const rejectApiKeys: MiddlewareHandler<UserEnv> = async (c, next) => {
     if (c.var.usesApiKey) return c.json({ error: 'API keys can’t do this. Sign in instead.' }, 403);
     await next();
 };
+
+export const requireAdmin: MiddlewareHandler<UserEnv> = async (c, next) => {
+    if (c.var.user.role !== 'admin') return c.json({ error: 'Only admins can do this.' }, 403);
+    await next();
+};
