@@ -2,6 +2,7 @@ import { onTestFinished, vi } from 'bun:test';
 import { createApp } from '../../http/app.ts';
 import { createContext } from '../../http/context.ts';
 import type { Google, GoogleProfile } from '../../http/google.ts';
+import type { Mailer } from '../../http/mailer.ts';
 
 export const adminEmail = 'admin@example.com';
 
@@ -85,7 +86,14 @@ function createClient(app: ReturnType<typeof createApp>) {
 export function setupApp() {
     const google = createFakeGoogle();
     const logger = { info: vi.fn(), error: vi.fn() };
-    const context = createContext({ databaseFile: ':memory:', google, logger, adminEmail });
+    const mailer = { send: vi.fn<Mailer['send']>(async () => {}) };
+    const context = createContext({
+        databaseFile: ':memory:',
+        google,
+        mailer,
+        logger,
+        adminEmail,
+    });
     onTestFinished(() => context.close());
     const app = createApp(context);
 
@@ -97,5 +105,5 @@ export function setupApp() {
         const { user } = await (await client.request('auth/me')).json();
         return { ...client, user };
     }
-    return { app, context, google, logger, signIn, createClient: () => createClient(app) };
+    return { app, context, google, mailer, logger, signIn, createClient: () => createClient(app) };
 }

@@ -5,7 +5,7 @@ export const username = z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9_.-]{3,30}$/, {
+    .refine((value) => /^[a-z0-9_.-]{3,30}$/.test(value), {
         error: 'A username has 3 to 30 letters, numbers, dots, dashes or underscores.',
     });
 

@@ -1,6 +1,8 @@
+import { createBirthdays } from './birthdays.ts';
 import { openDatabase } from './db/index.ts';
 import type { Google } from './google.ts';
 import { createLogger, type Logger } from './logger.ts';
+import type { Mailer } from './mailer.ts';
 import {
     createAccessCodesRepository,
     createAccessCodesService,
@@ -17,6 +19,8 @@ import { createSetsRepository, createSetsService } from './routes/sets/index.ts'
 import { createCommentsRepository, createCommentsService } from './routes/comments/index.ts';
 import { createFollowsRepository } from './routes/follows/index.ts';
 import { createMessagesRepository, createMessagesService } from './routes/messages/index.ts';
+import { createAccountRepository, createAccountService } from './routes/account/index.ts';
+import { createAdminRepository, createAdminService } from './routes/admin/index.ts';
 import { createUsersRepository, createUsersService } from './routes/users/index.ts';
 import { createVideosRepository, createVideosService } from './routes/videos/index.ts';
 import { createCheckInsRepository, createCheckInsService } from './routes/check-ins/index.ts';
@@ -27,6 +31,7 @@ import { createKeyCipher, loadServerSecret } from './secret.ts';
 interface ContextOptions {
     readonly databaseFile: string;
     readonly google: Google;
+    readonly mailer: Mailer;
     readonly logger?: Logger;
     readonly adminEmail?: string;
     readonly secureCookies?: boolean;
@@ -35,6 +40,7 @@ interface ContextOptions {
 export function createContext({
     databaseFile,
     google,
+    mailer,
     logger = createLogger(),
     adminEmail = '',
     secureCookies = false,
@@ -47,6 +53,7 @@ export function createContext({
         const blocks = createBlocksRepository(db);
         const sessions = createSessionsRepository(db);
         const logs = createLogsRepository(db);
+        const birthdays = createBirthdays({ users, mailer, logger });
         return {
             logger,
             secureCookies,
@@ -94,7 +101,18 @@ export function createContext({
                 follows: createFollowsRepository(db),
                 sessions,
             }),
-            close: () => db.$client.close(),
+            account: createAccountService({
+                repository: createAccountRepository(db),
+                users,
+                mailer,
+                adminEmail,
+            }),
+            admin: createAdminService({ repository: createAdminRepository(db), users }),
+            birthdays,
+            close: () => {
+                birthdays.stop();
+                db.$client.close();
+            },
         };
     } catch (error) {
         db.$client.close();

@@ -36,6 +36,15 @@ what the user shares. Unfinished sessions and check-ins are never shared.
 The server passes a video on to YouTube while the browser is still sending it.
 Nothing is written to disk, and Gains only keeps the ID.
 
+## People
+
+The feed, profiles and comments only cover finished sessions with at least one
+shared exercise. Emails and birth dates are only visible to their owner and to
+admins. Gains emails people on their birthday, and the admin when someone
+deletes their account and says why.
+
+Deleting is final. An account takes everything it owns with it.
+
 ## Where the code lives
 
 | Area | Start here                                                                                                   |

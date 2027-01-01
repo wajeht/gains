@@ -11,4 +11,9 @@ export const serverConfig = z.object({
     ADMIN_EMAIL: z.string().trim().toLowerCase().default(''),
     GOOGLE_CLIENT_ID: z.string().trim().default(''),
     GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
+    SMTP_HOST: z.string().trim().default(''),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_USER: z.string().trim().default(''),
+    SMTP_PASSWORD: z.string().default(''),
+    SMTP_FROM: required.default('gains@localhost'),
 });

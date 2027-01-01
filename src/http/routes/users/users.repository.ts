@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../../db/index.ts';
 import { categories, exercises, users } from '../../db/schema.ts';
 import { starterExercises } from '../exercises/starter.ts';
@@ -43,6 +43,14 @@ export function createUsersRepository(db: Database) {
                 }
                 return user;
             }),
+        /** `birthday` is a month and a day, such as 12-31. */
+        bornOn: (birthday: string) =>
+            db
+                .select()
+                .from(users)
+                .where(sql`substr(${users.birthDate}, 6) = ${birthday}`)
+                .all(),
+        remove: (id: number) => db.delete(users).where(eq(users.id, id)).run(),
         update: (id: number, value: Partial<NewUser>) =>
             db.update(users).set(value).where(eq(users.id, id)).returning().get(),
     };
