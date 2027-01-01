@@ -53,6 +53,45 @@ export const router = createRouter({
                     props: true,
                     component: () => import('./pages/exercises/Exercise.vue'),
                 },
+                {
+                    path: 'community',
+                    props: { people: 'everyone' },
+                    component: () => import('./pages/community/Community.vue'),
+                },
+                {
+                    path: 'community/following',
+                    props: { people: 'following' },
+                    component: () => import('./pages/community/Community.vue'),
+                },
+                {
+                    path: 'people/:username',
+                    props: true,
+                    component: () => import('./pages/people/Profile.vue'),
+                    children: [
+                        { path: '', component: () => import('./pages/people/ProfileSessions.vue') },
+                        {
+                            path: 'videos',
+                            component: () => import('./pages/people/ProfileVideos.vue'),
+                        },
+                        {
+                            path: 'followers',
+                            props: { list: 'followers' },
+                            component: () => import('./pages/people/ProfilePeople.vue'),
+                        },
+                        {
+                            path: 'following',
+                            props: { list: 'following' },
+                            component: () => import('./pages/people/ProfilePeople.vue'),
+                        },
+                    ],
+                },
+                { path: 'messages', component: () => import('./pages/messages/Messages.vue') },
+                {
+                    path: 'messages/:username',
+                    props: true,
+                    component: () => import('./pages/messages/Conversation.vue'),
+                },
+                { path: 'search', component: () => import('./pages/search/Search.vue') },
                 { path: 'settings', component: () => import('./pages/settings/Settings.vue') },
             ],
         },

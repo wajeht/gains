@@ -8,3 +8,5 @@ export type Exercise = InferResponseType<typeof api.exercises.$get>[number];
 export type Session = InferResponseType<(typeof api.sessions)[':id']['$get']>;
 export type Log = Session['logs'][number];
 export type WorkoutSet = Log['sets'][number];
+export type FeedSession = InferResponseType<typeof api.feed.$get>['rows'][number];
+export type Person = FeedSession['user'];

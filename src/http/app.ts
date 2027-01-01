@@ -1,4 +1,3 @@
-import { extname } from 'path';
 import { serveStatic } from '@hono/bun';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
@@ -39,10 +38,8 @@ export function createApp(context: AppContext, clientDirectory?: string) {
         });
         app.get('*', serveStatic({ root: clientDirectory }));
         app.get('*', (c, next) => {
-            if (extname(c.req.path) || !c.req.header('Accept')?.includes('text/html')) {
-                return next();
-            }
-            return index(c, next);
+            const wantsPage = c.req.header('Accept')?.includes('text/html');
+            return wantsPage && !c.req.path.startsWith('/assets/') ? index(c, next) : next();
         });
     }
     return app;

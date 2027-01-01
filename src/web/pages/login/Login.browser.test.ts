@@ -22,8 +22,8 @@ test('says why a sign-in failed', async ({ page }) => {
 test('asks to sign in again when the sign-in has ended', async ({ page, context }) => {
     await signIn(page, 'expired');
     await page.goto('/settings');
+    await page.waitForLoadState('networkidle');
     await context.clearCookies();
-    await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.goto('/settings');
-    await expect(page).toHaveURL('/login?next=/settings');
+    await page.getByRole('link', { name: 'Training' }).first().click();
+    await expect(page).toHaveURL('/login?next=/sessions');
 });
