@@ -29,10 +29,11 @@ async function upload() {
     try {
         await uploadVideo(props.logId, file, (value) => (percent.value = value));
         toast.success('Video uploaded. YouTube may need a few minutes to process it.');
-        await cache.invalidateQueries();
     } catch (error) {
         toast.error(error instanceof Error ? error.message : String(error));
     } finally {
+        // A failed upload can mean that YouTube is no longer connected.
+        await cache.invalidateQueries();
         percent.value = undefined;
     }
 }
