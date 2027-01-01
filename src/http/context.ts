@@ -16,6 +16,9 @@ import { createSessionsRepository, createSessionsService } from './routes/sessio
 import { createSetsRepository, createSetsService } from './routes/sets/index.ts';
 import { createUsersRepository } from './routes/users/index.ts';
 import { createVideosRepository, createVideosService } from './routes/videos/index.ts';
+import { createCheckInsRepository, createCheckInsService } from './routes/check-ins/index.ts';
+import { createReportsRepository, createReportsService } from './routes/reports/index.ts';
+import { createSearchRepository, createSearchService } from './routes/search/index.ts';
 import { createKeyCipher, loadServerSecret } from './secret.ts';
 
 interface ContextOptions {
@@ -72,6 +75,9 @@ export function createContext({
                 google,
                 cipher,
             }),
+            checkIns: createCheckInsService({ repository: createCheckInsRepository(db) }),
+            reports: createReportsService({ repository: createReportsRepository(db) }),
+            search: createSearchService({ repository: createSearchRepository(db) }),
             close: () => db.$client.close(),
         };
     } catch (error) {
