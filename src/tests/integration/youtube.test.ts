@@ -1,19 +1,20 @@
-import { google, type youtube_v3 } from 'googleapis';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import db from '../../db/db.ts';
 import type { User } from '../../db/tables.ts';
 import { uploadToYouTube } from '../../utils/youtube.ts';
 
+const insert = vi.hoisted(() => vi.fn());
+vi.mock('@googleapis/youtube', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  youtube: () => ({ videos: { insert } }),
+}));
+
 describe('uploading to YouTube', () => {
   const video = import.meta.filename; // any file will do
-  const insert = vi.fn();
   let user: User;
 
   beforeAll(async () => {
     await db.migrate.latest();
-    vi.spyOn(google, 'youtube').mockReturnValue({
-      videos: { insert },
-    } as unknown as youtube_v3.Youtube);
     [user] = await db('users').insert({ email: 'a@example.com', username: 'a' }).returning('*');
     await db('user_details').insert({ user_id: user.id });
   });
@@ -24,8 +25,6 @@ describe('uploading to YouTube', () => {
       google_refresh_token: 'refresh-token',
     }),
   );
-
-  afterAll(() => vi.restoreAllMocks());
 
   it('should return where the video is', async () => {
     insert.mockResolvedValue({ data: { id: 'abc' } });

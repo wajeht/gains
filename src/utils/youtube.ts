@@ -1,5 +1,5 @@
 import type { Id, UserDetails } from '../db/tables.ts';
-import { google, type Auth } from 'googleapis';
+import * as google from '@googleapis/youtube';
 import fs from 'fs';
 import logger from './logger.ts';
 import db from '../db/db.ts';
@@ -7,7 +7,7 @@ import CustomError from '../api/api.errors.ts';
 
 const CONNECT_MESSAGE = 'Connect your YouTube account to upload videos!';
 
-function createOAuth2Client(tokens: Auth.Credentials) {
+function createOAuth2Client(tokens: { access_token: string | null; refresh_token: string | null }) {
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
