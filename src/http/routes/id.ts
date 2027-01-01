@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
+import { rejectInvalid } from '../errors.ts';
 
 const id = z
     .string()
@@ -8,11 +9,17 @@ const id = z
     .pipe(z.int().positive());
 
 export function idParam() {
-    return zValidator('param', z.object({ id }), (result, c) => {
-        if (!result.success) return c.json({ error: 'Invalid ID.' }, 400);
+    return zValidator('param', z.object({ id }), (result) => {
+        if (!result.success) rejectInvalid('Invalid ID.');
     });
 }
 
 export function usernameParam() {
-    return zValidator('param', z.object({ username: z.string().toLowerCase().max(30) }));
+    return zValidator(
+        'param',
+        z.object({ username: z.string().toLowerCase().max(30) }),
+        (result) => {
+            if (!result.success) rejectInvalid('Invalid username.');
+        },
+    );
 }

@@ -15,7 +15,7 @@ const account = useAccount();
                 >
                 <ThemeButton />
                 <Button as-child>
-                    <RouterLink v-if="account" to="/settings">Open app</RouterLink>
+                    <RouterLink v-if="account" to="/sessions">Open app</RouterLink>
                     <RouterLink v-else to="/login">Sign in</RouterLink>
                 </Button>
             </div>
