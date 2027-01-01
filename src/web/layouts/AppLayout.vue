@@ -49,7 +49,7 @@ const links = computed(() => [
         to: profile.value,
         label: 'Profile',
         icon: CircleUser,
-        active: route.path.startsWith(profile.value) || route.path.startsWith('/settings'),
+        active: route.path.startsWith(profile.value) || /^\/(settings|admin)/.test(route.path),
     },
 ]);
 

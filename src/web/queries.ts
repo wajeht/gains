@@ -14,10 +14,7 @@ export const queryClient: QueryClient = new QueryClient({
 
 /** Once a sign-in has ended, nothing that was loaded with it may stay. */
 export function handleError(error: ApiError) {
-    if (error.status === 401) forgetAccount();
-}
-
-export function forgetAccount() {
+    if (error.status !== 401) return;
     queryClient.setQueryData(accountQuery.queryKey, null);
     queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== 'account' });
 }
