@@ -84,7 +84,6 @@
     "papaparse": "5.7.2",
     "pinia": "4.1.1",
     "pinia-plugin-persistedstate": "4.7.1",
-    "uuid": "14.0.3",
     "vite": "8.4.6",
     "vue": "3.5.48",
     "vue-chartjs": "5.3.7",
