@@ -34,7 +34,7 @@
     "devDependencies": {
         "@fontsource-variable/inter": "6.0.2",
         "@lucide/vue": "1.98.0",
-        "@playwright/test": "1.66.0",
+        "@playwright/test": "1.66.1",
         "@tailwindcss/vite": "4.3.5",
         "@tanstack/vue-query": "5.109.0",
         "@types/bun": "1.5.0",
