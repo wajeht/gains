@@ -23,6 +23,7 @@ jobs:
           git checkout --detach FETCH_HEAD
       - run: npm ci
       - run: npm test
+      - run: npm run typecheck
       - run: npm run format:check
 
   image:

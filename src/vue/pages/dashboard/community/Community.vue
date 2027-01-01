@@ -1,24 +1,25 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, SessionDetails } from '../../../types.ts';
 import { onMounted, ref, reactive } from 'vue';
 import dayjs from 'dayjs';
 import DashboardHomeHeader from '../../../components/dashboard/headers/DashboardHomeHeader.vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import { useRouter } from 'vue-router';
 
-import useUserStore from '../../../store/user.store.js';
-import useAppStore from '../../../store/app.store.js';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 const userStore = useUserStore();
 const appStore = useAppStore();
 const router = useRouter();
 const loading = ref(false);
 
-const sessions = ref([]);
+const sessions = ref<SessionDetails[]>([]);
 const pagination = reactive({
   perPage: 25,
   currentPage: 0,
-  details: null,
-  lastPage: null,
+  details: null as PageInfo | null,
+  lastPage: undefined as number | undefined,
 });
 
 const alert = reactive({
@@ -57,7 +58,7 @@ async function getSessions() {
     pagination.details = json.pagination;
 
     // Filter sessions that have logs with videos
-    const sessionsWithLogs = json.data.filter((ss) => ss.logs.length);
+    const sessionsWithLogs = json.data.filter((ss: SessionDetails) => ss.logs.length);
 
     if (sessionsWithLogs.length === 0 && sessions.value.length === 0) {
       appStore.loading = false;
@@ -69,17 +70,17 @@ async function getSessions() {
     if (sessions.value?.length === 0) {
       sessions.value = sessionsWithLogs;
       sessions.value.forEach((ss) => {
-        ss.logs['currentLogStep'] = 0;
+        ss.logs.currentLogStep = 0;
       });
     } else {
-      sessionsWithLogs.forEach((ss) => {
+      sessionsWithLogs.forEach((ss: SessionDetails) => {
         sessions.value.push(ss);
-        ss.logs['currentLogStep'] = 0;
+        ss.logs.currentLogStep = 0;
       });
     }
 
     loading.value = false; // loading more button
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     loading.value = false; // loading more button
     alert.type = 'danger';

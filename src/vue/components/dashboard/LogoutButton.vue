@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { isMobile } from '@utils/helpers.js';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../store/app.store.js';
-import useUserStore from '../../store/user.store.js';
+import { isMobile } from '@utils/helpers.ts';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../store/app.store.ts';
+import useUserStore from '../../store/user.store.ts';
 
 const router = useRouter();
 const appStore = useAppStore();
@@ -37,7 +37,7 @@ async function logout() {
     }
 
     router.push({ path: logoutLink });
-  } catch (e) {
+  } catch (e: any) {
     loading.value = false;
     appStore.showToast(Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e);
   }

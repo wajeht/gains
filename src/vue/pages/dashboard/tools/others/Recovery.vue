@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, VariablesDetails } from '../../../../types.ts';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useUserStore from '../../../../store/user.store.js';
-import useAppStore from '../../../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../../store/user.store.ts';
+import useAppStore from '../../../../store/app.store.ts';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import LineChart from '../../../../components/dashboard/LineChart.vue';
@@ -14,12 +15,12 @@ const appStore = useAppStore();
 
 const alert = reactive({ msg: '', type: '' });
 
-const recovery = ref([]);
-const pagination = ref({});
-const stress_level = ref(null);
-const hours_of_sleep = ref(null);
+const recovery = ref<VariablesDetails[]>([]);
+const pagination = ref<Partial<PageInfo>>({});
+const stress_level = ref<number | null>(null);
+const hours_of_sleep = ref<number | null>(null);
 
-const recoveryCheckbox = ref([]);
+const recoveryCheckbox = ref<number[]>([]);
 const checkRecoveryCheckbox = ref(false);
 
 const logARecoveryLoading = ref(false);
@@ -50,7 +51,11 @@ async function downloadTable({
   title,
   currentPage = pagination.value.currentPage,
   perPage = 999999999999999,
-} = {}) {
+}: {
+  title: string;
+  currentPage?: number;
+  perPage?: number;
+}) {
   const json = await getRecoveryOfAUser({
     download: true,
     currentPage,
@@ -99,7 +104,7 @@ async function getRecoveryOfAUser({ perPage = 25, currentPage = 1, download = fa
     pagination.value = json.pagination || {};
 
     appStore.loading = false;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -151,7 +156,7 @@ async function deleteARecovery() {
     alert.msg = `Recovery ID (s) ${recoveryCheckbox.value} were removed!`;
 
     recoveryCheckbox.value = [];
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     clearDataAndDismissDeleteARecovery();
     deleteARecoveryLoading.value = false;
@@ -195,7 +200,7 @@ async function logARecovery() {
 
     recovery.value.unshift(json.data[0]);
     stress_level.value = null;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     clearDataAndDismissLogARecovery();
     logARecoveryLoading.value = false;
@@ -213,12 +218,12 @@ async function logARecovery() {
 // ------------------------------ dismiss models ------------------------------
 
 function clearDataAndDismissLogARecovery() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-recovery`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-recovery`)!);
   modal.hide();
 }
 
 function clearDataAndDismissDeleteARecovery() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`delete-a-recovery`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`delete-a-recovery`)!);
   modal.hide();
 }
 
@@ -455,7 +460,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getRecoveryOfAUser({ currentPage: pagination?.currentPage - 1 })"
+                      @click="getRecoveryOfAUser({ currentPage: pagination.currentPage! - 1 })"
                       href="#"
                       class="page-link"
                       >Previous</a
@@ -464,7 +469,7 @@ const chartData = computed(() => ({
 
                   <!-- middle -->
                   <li
-                    v-for="(p, index) in pagination?.lastPage"
+                    v-for="(_, index) in pagination?.lastPage"
                     :key="`page-${index}`"
                     class="page-item"
                     :class="{ active: index + 1 === pagination?.currentPage }"
@@ -486,7 +491,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getRecoveryOfAUser({ currentPage: pagination?.currentPage + 1 })"
+                      @click="getRecoveryOfAUser({ currentPage: pagination.currentPage! + 1 })"
                       class="page-link"
                       href="#"
                       >Next</a

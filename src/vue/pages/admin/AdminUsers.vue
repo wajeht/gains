@@ -1,14 +1,15 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, UserProfile } from '../../types.ts';
 import { ref, onMounted, reactive, watch, onUnmounted } from 'vue';
-import useAppStore from '../../store/app.store.js';
-import api from '@utils/fetch-with-style.js';
+import useAppStore from '../../store/app.store.ts';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 import Paginator from '../../components/shared/Paginator.vue';
 import { pickBy, isEqual, omit } from 'lodash-es';
 
 const appStore = useAppStore();
-const users = ref([]);
-const checkedUsers = ref([]);
+const users = ref<UserProfile[]>([]);
+const checkedUsers = ref<number[]>([]);
 const loading = ref(false);
 const checkAll = ref(false);
 const searchInput = ref('');
@@ -19,8 +20,8 @@ const deleteAUserLoading = ref(false);
 const addAUserLoading = ref(false);
 const modifyAUserLoading = ref(false);
 const newUser = reactive({ username: '', email: '' });
-const selectedModifyAUserOG = reactive({});
-const selectedModifyAUser = reactive({});
+const selectedModifyAUserOG = reactive({} as UserProfile);
+const selectedModifyAUser = reactive({} as UserProfile);
 const selectedModifyAUserIndex = ref(-1);
 
 const alert = reactive({ type: '', msg: '' });
@@ -29,7 +30,7 @@ const DEFAULT_PER_PAGE = 10;
 
 const pagination = reactive({
   perPage: DEFAULT_PER_PAGE,
-});
+} as PageInfo);
 
 onMounted(async () => {
   await fetchUsers({});
@@ -64,7 +65,7 @@ async function addUser() {
     alert.type = '';
     alert.msg = '';
     await resetTable();
-  } catch (e) {
+  } catch (e: any) {
     clearAndDismissAddAUserModal();
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -113,7 +114,7 @@ async function deleteUser() {
 
     deleteAUserLoading.value = false;
     clearAndDismissDeleteAUserModal();
-  } catch (e) {
+  } catch (e: any) {
     deleteAUserLoading.value = false;
     checkAll.value = false;
     checkAllRef.value.checked = false;
@@ -133,7 +134,10 @@ async function deleteUser() {
 async function modifyUser() {
   // the form only shows these dates, in a format of its own
   const editable = omit(selectedModifyAUser, ['birth_date', 'created_at']);
-  const diff = pickBy(editable, (v, k) => !isEqual(selectedModifyAUserOG[k], v));
+  const diff = pickBy(
+    editable,
+    (v, k) => !isEqual(selectedModifyAUserOG[k as keyof UserProfile], v),
+  );
 
   if (Object.keys(diff).length === 0) {
     clearAndDismissModifyAUserModal();
@@ -162,7 +166,7 @@ async function modifyUser() {
     clearAndDismissModifyAUserModal();
 
     users.value[selectedModifyAUserIndex.value] = json.data[0];
-  } catch (e) {
+  } catch (e: any) {
     clearAndDismissModifyAUserModal();
     modifyAUserLoading.value = false;
     appStore.loading = false;
@@ -206,7 +210,7 @@ async function fetchUsers({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
     Object.assign(pagination, json.pagination);
 
     loading.value = false;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -220,16 +224,16 @@ async function fetchUsers({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
 
 // this code below required for back drop problem fixed when adding a new session header model
 // modify
-onMounted(() => document.body.appendChild(document.getElementById(`modify-a-user`)));
-onUnmounted(() => document.body.removeChild(document.getElementById(`modify-a-user`)));
+onMounted(() => document.body.appendChild(document.getElementById(`modify-a-user`)!));
+onUnmounted(() => document.body.removeChild(document.getElementById(`modify-a-user`)!));
 
 // delete
-onMounted(() => document.body.appendChild(document.getElementById(`delete-a-user`)));
-onUnmounted(() => document.body.removeChild(document.getElementById(`delete-a-user`)));
+onMounted(() => document.body.appendChild(document.getElementById(`delete-a-user`)!));
+onUnmounted(() => document.body.removeChild(document.getElementById(`delete-a-user`)!));
 
 // add
-onMounted(() => document.body.appendChild(document.getElementById(`add-a-user`)));
-onUnmounted(() => document.body.removeChild(document.getElementById(`add-a-user`)));
+onMounted(() => document.body.appendChild(document.getElementById(`add-a-user`)!));
+onUnmounted(() => document.body.removeChild(document.getElementById(`add-a-user`)!));
 // this code above required for back drop problem fixed when adding a new session header model
 
 function clearAndDismissDeleteAUserModal() {
@@ -237,20 +241,20 @@ function clearAndDismissDeleteAUserModal() {
   checkAll.value = false;
   checkAllRef.value.checked = false;
   checkedUsers.value = [];
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-user'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-user')!);
   modal.hide();
 }
 
 function clearAndDismissAddAUserModal() {
   addAUserLoading.value = false;
   Object.assign(newUser, { username: '', email: '' });
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('add-a-user'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('add-a-user')!);
   modal.hide();
 }
 
 function clearAndDismissModifyAUserModal() {
   Object.assign(selectedModifyAUser, {});
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modify-a-user'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modify-a-user')!);
   modal.hide();
 }
 </script>
@@ -346,7 +350,7 @@ function clearAndDismissModifyAUserModal() {
             v-if="loading"
             class="placeholder-glow animate__animated animate__fadeIn animate__faster"
           >
-            <tr v-for="(i, index) in pagination.perPage" :key="`loading-key-${index}`">
+            <tr v-for="(_, index) in pagination.perPage" :key="`loading-key-${index}`">
               <!-- checkbox -->
               <th scope="row">
                 <span class="placeholder col-6"></span>
@@ -559,7 +563,7 @@ function clearAndDismissModifyAUserModal() {
         <Paginator
           :pagination="pagination"
           @previous="fetchUsers({ currentPage: pagination.currentPage - 1 })"
-          @to="(page) => fetchUsers({ currentPage: page })"
+          @to="(page: number) => fetchUsers({ currentPage: page })"
           @next="fetchUsers({ currentPage: pagination.currentPage + 1 })"
         />
       </div>
@@ -879,7 +883,7 @@ function clearAndDismissModifyAUserModal() {
             <span class="d-flex justify-content-center flex-wrap gap-1 mb-3">
               <span
                 v-for="ck in checkedUsers"
-                :key="`checked-user-key-${ck.id}`"
+                :key="`checked-user-key-${ck}`"
                 class="badge bg-secondary text-white"
                 >{{ ck }}</span
               >

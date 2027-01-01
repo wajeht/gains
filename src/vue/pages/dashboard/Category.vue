@@ -1,7 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ExerciseDetails } from '../../types.ts';
 import Backheader from '../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../store/app.store.ts';
 
 import { ref, onMounted, reactive } from 'vue';
 
@@ -14,7 +15,7 @@ const alert = reactive({
   msg: '',
 });
 
-const categories = ref([]);
+const categories = ref<ExerciseDetails[]>([]);
 
 const appStore = useAppStore();
 
@@ -48,7 +49,7 @@ async function getUserExerciseByCategoryId() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {

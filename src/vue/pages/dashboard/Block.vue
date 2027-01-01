@@ -1,7 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { BlockDetails } from '../../types.ts';
 import Backheader from '../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../store/app.store.ts';
 import dayjs from 'dayjs';
 
 import { ref, onMounted, reactive } from 'vue';
@@ -15,7 +16,7 @@ const alert = reactive({
   msg: '',
 });
 
-const block = ref(null);
+const block = ref<BlockDetails | null>(null);
 
 const appStore = useAppStore();
 
@@ -38,7 +39,7 @@ async function getBlock() {
     }
 
     return json.data[0];
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');

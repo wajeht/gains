@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { AdminSession, PageInfo } from '../../types.ts';
 import { ref, onMounted, reactive } from 'vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 import Paginator from '../../components/shared/Paginator.vue';
 
-const sessions = ref([]);
+const sessions = ref<AdminSession[]>([]);
 const loading = ref(false);
 const searchInput = ref('');
 
@@ -14,7 +15,7 @@ const DEFAULT_PER_PAGE = 10;
 
 const pagination = reactive({
   perPage: DEFAULT_PER_PAGE,
-});
+} as PageInfo);
 
 onMounted(async () => {
   await fetchSessions({});
@@ -44,7 +45,7 @@ async function fetchSessions({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
 
     sessions.value = json.data;
     Object.assign(pagination, json.pagination);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -159,7 +160,7 @@ async function fetchSessions({ perPage = DEFAULT_PER_PAGE, currentPage = 1 }) {
       <Paginator
         :pagination="pagination"
         @previous="fetchSessions({ currentPage: pagination.currentPage - 1 })"
-        @to="(page) => fetchSessions({ currentPage: page })"
+        @to="(page: number) => fetchSessions({ currentPage: page })"
         @next="fetchSessions({ currentPage: pagination.currentPage + 1 })"
       />
     </div>

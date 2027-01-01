@@ -8,7 +8,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import RegularHeader from '../components/regular/RegularHeader.vue';
 import RegularFooter from '../components/regular/RegularFooter.vue';
 export default {

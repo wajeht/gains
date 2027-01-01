@@ -1,13 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, onUnmounted, ref, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { capitalizeAWord } from '@utils/helpers.js';
-import api from '@utils/fetch-with-style';
+import { capitalizeAWord } from '@utils/helpers.ts';
+import api from '@utils/fetch-with-style.ts';
 
 const router = useRouter();
 const route = useRoute();
 const previousPageName = ref('');
-const updateCurrentSessionLoading = ref(null);
+const updateCurrentSessionLoading = ref(false);
 
 const alert = reactive({
   type: '',
@@ -25,19 +25,13 @@ const emit = defineEmits(['updateSessionName']);
 const newSessionName = ref('');
 
 onMounted(() => {
-  let back = router.options.history.state.back?.split('/');
-
-  if (back === undefined) {
-    back = route.path.split('/');
-  }
-
-  back = back[back?.length - 1];
-  previousPageName.value = capitalizeAWord(back);
+  const back = (router.options.history.state.back as string | null) ?? route.path;
+  previousPageName.value = capitalizeAWord(back.split('/').pop()!);
 });
 
 // this code below required for back drop problem fixed when adding a new session header model
-onMounted(() => document.body.appendChild(document.getElementById(`update-current-session`)));
-onUnmounted(() => document.body.removeChild(document.getElementById(`update-current-session`)));
+onMounted(() => document.body.appendChild(document.getElementById(`update-current-session`)!));
+onUnmounted(() => document.body.removeChild(document.getElementById(`update-current-session`)!));
 // this code above required for back drop problem fixed when adding a new session header model
 
 async function updateCurrentSession() {
@@ -68,7 +62,7 @@ async function updateCurrentSession() {
 
     clearAndDismissUpdateCurrentSessionModal();
     updateCurrentSessionLoading.value = false;
-  } catch (e) {
+  } catch (e: any) {
     updateCurrentSessionLoading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -82,7 +76,7 @@ async function updateCurrentSession() {
 
 function clearAndDismissUpdateCurrentSessionModal() {
   const modal = bootstrap.Modal.getOrCreateInstance(
-    document.getElementById('update-current-session'),
+    document.getElementById('update-current-session')!,
   );
   modal.hide();
 }

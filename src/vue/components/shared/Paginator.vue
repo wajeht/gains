@@ -1,14 +1,6 @@
-<script setup>
-const props = defineProps({
-  pagination: {
-    total: 0,
-    lastPage: 0,
-    perPage: 0,
-    currentPage: 0,
-    from: 0,
-    to: 0,
-  },
-});
+<script setup lang="ts">
+import type { PageInfo } from '../../types.ts';
+defineProps<{ pagination: PageInfo }>();
 
 const emit = defineEmits(['next', 'previous', 'to']);
 
@@ -20,7 +12,7 @@ function handlePrevious() {
   emit('previous');
 }
 
-function handleToPage(currentPage) {
+function handleToPage(currentPage: number) {
   emit('to', currentPage);
 }
 </script>

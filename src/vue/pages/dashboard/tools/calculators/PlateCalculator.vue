@@ -1,20 +1,20 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import { calculatePlates } from '@utils/helpers.js';
-import useAppStore from '../../../../store/app.store.js';
+import { calculatePlates } from '@utils/helpers.ts';
+import useAppStore from '../../../../store/app.store.ts';
 
 const appStore = useAppStore();
 
 const isLbs = appStore.unit.toggle;
 const available = isLbs ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25];
 
-const weight = ref(null);
+const weight = ref<number | null>(null);
 const bar = ref(isLbs ? 45 : 20);
-const result = ref(null);
+const result = ref<ReturnType<typeof calculatePlates> | null>(null);
 
 function calculate() {
-  result.value = calculatePlates(weight.value, bar.value, available);
+  result.value = calculatePlates(weight.value!, bar.value, available);
 }
 </script>
 

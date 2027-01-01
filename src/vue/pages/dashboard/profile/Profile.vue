@@ -1,20 +1,21 @@
-<script setup>
+<script setup lang="ts">
+import type { Follows, RecentPr, VariablesDetails, WeightIn } from '../../../types.ts';
 import VideosAndProfileHeader from '../../../components/dashboard/headers/VideosAndProfileHeader.vue';
 
 import LineChart from '../../../components/dashboard/LineChart.vue';
 import { onMounted, reactive, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import api from '@utils/fetch-with-style.js';
-import useUserStore from '../../../store/user.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../store/user.store.ts';
 import dayjs from 'dayjs';
 import { omit, meanBy } from 'lodash-es';
 
-import useAppStore from '../../../store/app.store.js';
+import useAppStore from '../../../store/app.store.ts';
 const appStore = useAppStore();
 
 const userStore = useUserStore();
 const router = useRouter();
-const followStats = ref([]);
+const followStats = ref<{ user: Follows }[]>([]);
 const alert = reactive({
   type: '',
   msg: '',
@@ -24,11 +25,11 @@ const props = defineProps({
   username: String,
 });
 
-const recovery = ref([]);
+const recovery = ref<VariablesDetails[]>([]);
 
-const weeklyWeightIn = reactive({});
+const weeklyWeightIn = reactive({} as Record<number, WeightIn>);
 
-const recentPrs = reactive({});
+const recentPrs = reactive({} as Record<number, RecentPr>);
 
 async function getMyFollowStats() {
   try {
@@ -48,7 +49,7 @@ async function getMyFollowStats() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -67,8 +68,8 @@ onMounted(async () => {
 
     // warn user if they have not update user details
     const { user } = userStore;
-    for (const u in user) {
-      if (user[u] === null) {
+    for (const value of Object.values(user)) {
+      if (value === null) {
         alert.type = 'warning';
         alert.msg = `Some of user data are not defined. Please update them via Settings > User details`;
       }
@@ -93,7 +94,7 @@ onMounted(async () => {
     ]);
     Object.assign(weeklyWeightIn, wwi);
 
-    rpr.map((cur) => (cur.showRecentPrDetails = false));
+    rpr.map((cur: RecentPr) => (cur.showRecentPrDetails = false));
     Object.assign(recentPrs, rpr);
 
     recovery.value = r || [];
@@ -101,7 +102,7 @@ onMounted(async () => {
     followStats.value = fs || [];
 
     appStore.loading = false;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -136,7 +137,7 @@ async function getRecentPrs() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -167,7 +168,7 @@ async function getWeeklyWeightIn() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -197,7 +198,7 @@ async function getRecovery() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -306,7 +307,7 @@ const chartData = computed(() => ({
             <!-- sleep -->
             <router-link to="/dashboard/tools/others/recovery">
               <div class="d-flex flex-column align-items-center">
-                <small> {{ isNaN(averageSleep) ? '?' : `~ ${averageSleep}` }} hrs</small>
+                <small> {{ isNaN(Number(averageSleep)) ? '?' : `~ ${averageSleep}` }} hrs</small>
                 <small class="text-muted">Sleep</small>
               </div>
             </router-link>

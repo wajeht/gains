@@ -1,11 +1,12 @@
-<script setup>
+<script setup lang="ts">
+import type { Message, UserProfile } from '../../../types.ts';
 import { reactive, onMounted, ref, nextTick } from 'vue';
 import Backheader from '../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style';
+import api from '@utils/fetch-with-style.ts';
 import dayjs from 'dayjs';
 
-import useUserStore from '../../../store/user.store';
-import useAppStore from '../../../store/app.store';
+import useUserStore from '../../../store/user.store.ts';
+import useAppStore from '../../../store/app.store.ts';
 
 const props = defineProps({
   other_user_id: [String, Number],
@@ -13,14 +14,14 @@ const props = defineProps({
 
 const userStore = useUserStore();
 const appStore = useAppStore();
-const messagesContainer = ref(null);
+const messagesContainer = ref<HTMLElement | null>(null);
 const newMessage = ref('');
 const sending = ref(false);
 
 const states = reactive({
   alert: { type: '', msg: '' },
-  messages: [],
-  otherUser: null,
+  messages: [] as Message[],
+  otherUser: null as UserProfile | null,
 });
 
 onMounted(async () => {
@@ -50,7 +51,7 @@ async function getMessages() {
     const userRes = await api.get(`/api/v1/users/${props.other_user_id}`);
     const userJson = await userRes.json();
     states.otherUser = userJson.data[0];
-  } catch (e) {
+  } catch (e: any) {
     states.alert.type = 'danger';
     states.alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   }
@@ -76,7 +77,7 @@ async function sendMessage() {
     newMessage.value = '';
     await nextTick();
     scrollToBottom();
-  } catch (e) {
+  } catch (e: any) {
     states.alert.type = 'danger';
     states.alert.msg = Array.isArray(e) ? e.map((cur) => cur.msg).join(' ') : e;
   } finally {
@@ -90,7 +91,7 @@ function scrollToBottom() {
   }
 }
 
-function isMyMessage(msg) {
+function isMyMessage(msg: Message) {
   // If sender is not the other user, it's my message
   return msg.sender_id != props.other_user_id;
 }

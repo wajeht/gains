@@ -11,7 +11,7 @@
   />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { watch, toRef } from 'vue';
 
 // --- change theme
@@ -26,13 +26,13 @@ watch(toRef(appStore, 'darkMode'), () => {
 // --- change theme
 </script>
 
-<script>
+<script lang="ts">
 import DashboardLayout from './layouts/DashboardLayout.vue';
 import AdminLayout from './layouts/AdminLayout.vue';
 import SingleDashboardLayout from './layouts/SingleDashboardLayout.vue';
 import EmptyDashboardLayout from './layouts/EmptyDashboardLayout.vue';
 import RegularLayout from './layouts/RegularLayout.vue';
-import useAppStore from './store/app.store.js';
+import useAppStore from './store/app.store.ts';
 
 export default {
   components: {
@@ -44,7 +44,7 @@ export default {
   },
   data() {
     return {
-      layout: null,
+      layout: null as string | null,
     };
   },
   watch: {

@@ -14,8 +14,8 @@
   </div>
 </template>
 
-<script>
-import { capitalizeAWord } from '@utils/helpers.js';
+<script lang="ts">
+import { capitalizeAWord } from '@utils/helpers.ts';
 
 export default {
   data() {
@@ -24,16 +24,10 @@ export default {
     };
   },
   created() {
-    let back = this.$router.options.history.state.back;
-    if (back == null) {
-      back = this.$router.currentRoute._value.fullPath.split('/');
-      back = back[back.length - 2]; // opened directly, so name the parent page
-      this.previousPageName = capitalizeAWord(back);
-    } else {
-      back = back?.split('/');
-      back = back[back?.length - 1];
-      this.previousPageName = capitalizeAWord(back);
-    }
+    const back = this.$router.options.history.state.back as string | null;
+    // opened directly, so name the parent page
+    const name = back == null ? this.$route.fullPath.split('/').at(-2) : back.split('/').at(-1);
+    this.previousPageName = capitalizeAWord(name!);
   },
 };
 </script>

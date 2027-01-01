@@ -1,8 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
-import { sleep } from '@utils/helpers.js';
+import { sleep } from '@utils/helpers.ts';
 
-const currentFeature = ref(null);
 const features = ref([
   {
     id: 1,
@@ -46,17 +45,19 @@ const features = ref([
   },
 ]);
 
-async function previewVideo(index) {
+const currentFeature = ref<(typeof features.value)[number] | null>(null);
+
+async function previewVideo(index: number) {
   currentFeature.value = features.value[index];
 
   await sleep(5);
 
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('preview-video'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('preview-video')!);
   modal.show();
 }
 
 function clearAndDismissPreviewVideoModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('preview-video'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('preview-video')!);
   modal.hide();
   currentFeature.value = null;
 }

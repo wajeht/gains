@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import useUserStore from '../../../store/user.store';
+import useUserStore from '../../../store/user.store.ts';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -10,14 +10,14 @@ const route = useRoute();
 // this code below required for back drop problem fixed when adding a new session header model
 onMounted(() => {
   if (route.path === '/dashboard/videos') {
-    document.body.appendChild(document.getElementById(`update-videos-settings-layout`));
+    document.body.appendChild(document.getElementById(`update-videos-settings-layout`)!);
   }
 });
 
 onUnmounted(() => {
   if (route.path !== '/dashboard/videos') {
     if (document.getElementById(`update-videos-settings-layout`)) {
-      document.body.removeChild(document.getElementById(`update-videos-settings-layout`));
+      document.body.removeChild(document.getElementById(`update-videos-settings-layout`)!);
     }
   }
 });

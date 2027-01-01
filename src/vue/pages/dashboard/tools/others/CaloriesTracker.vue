@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { PageInfo, VariablesDetails } from '../../../../types.ts';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useUserStore from '../../../../store/user.store.js';
-import useAppStore from '../../../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useUserStore from '../../../../store/user.store.ts';
+import useAppStore from '../../../../store/app.store.ts';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import LineChart from '../../../../components/dashboard/LineChart.vue';
@@ -14,11 +15,11 @@ const appStore = useAppStore();
 
 const alert = reactive({ msg: '', type: '' });
 
-const calories = ref([]);
-const pagination = ref({});
-const calories_prior_session = ref(null);
-const total_calories = ref(null);
-const caloriesCheckbox = ref([]);
+const calories = ref<VariablesDetails[]>([]);
+const pagination = ref<Partial<PageInfo>>({});
+const calories_prior_session = ref<number | null>(null);
+const total_calories = ref<number | null>(null);
+const caloriesCheckbox = ref<number[]>([]);
 const checkCaloriesCheckbox = ref(false);
 
 const logACaloriesLoading = ref(false);
@@ -49,7 +50,11 @@ async function downloadTable({
   title,
   currentPage = pagination.value.currentPage,
   perPage = 999999999999999,
-} = {}) {
+}: {
+  title: string;
+  currentPage?: number;
+  perPage?: number;
+}) {
   const json = await getAllCaloriesOfAUser({
     download: true,
     currentPage,
@@ -98,7 +103,7 @@ async function getAllCaloriesOfAUser({ perPage = 25, currentPage = 1, download =
     pagination.value = json.pagination || {};
 
     appStore.loading = false;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -149,7 +154,7 @@ async function deleteACalories() {
     alert.msg = `Calories ID (s) ${caloriesCheckbox.value} were removed!`;
 
     caloriesCheckbox.value = [];
-  } catch (e) {
+  } catch (e: any) {
     clearDataAndDismissDeleteACalories();
     deleteACaloriesLoading.value = false;
     alert.type = 'danger';
@@ -192,7 +197,7 @@ async function logACalories() {
 
     calories.value.unshift(json.data[0]);
     calories_prior_session.value = null;
-  } catch (e) {
+  } catch (e: any) {
     clearDataAndDismissLogACalories();
     logACaloriesLoading.value = false;
     calories_prior_session.value = null;
@@ -209,12 +214,12 @@ async function logACalories() {
 // ------------------------------ dismiss models ------------------------------
 
 function clearDataAndDismissLogACalories() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-calories`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`log-a-calories`)!);
   modal.hide();
 }
 
 function clearDataAndDismissDeleteACalories() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`delete-a-calories`));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById(`delete-a-calories`)!);
   modal.hide();
 }
 
@@ -431,7 +436,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getAllCaloriesOfAUser({ currentPage: pagination?.currentPage - 1 })"
+                      @click="getAllCaloriesOfAUser({ currentPage: pagination.currentPage! - 1 })"
                       href="#"
                       class="page-link"
                       >Previous</a
@@ -440,7 +445,7 @@ const chartData = computed(() => ({
 
                   <!-- middle -->
                   <li
-                    v-for="(p, index) in pagination?.lastPage"
+                    v-for="(_, index) in pagination?.lastPage"
                     :key="`page-${index}`"
                     class="page-item"
                     :class="{ active: index + 1 === pagination?.currentPage }"
@@ -462,7 +467,7 @@ const chartData = computed(() => ({
                     }"
                   >
                     <a
-                      @click="getAllCaloriesOfAUser({ currentPage: pagination?.currentPage + 1 })"
+                      @click="getAllCaloriesOfAUser({ currentPage: pagination.currentPage! + 1 })"
                       class="page-link"
                       href="#"
                       >Next</a

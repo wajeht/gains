@@ -1,20 +1,24 @@
-<script setup>
+<script setup lang="ts">
+import type { NamedRow, SearchResults } from '../../types.ts';
 import { computed, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, type LocationQueryValue } from 'vue-router';
 import DashboardHeader from '../../components/dashboard/DashboardHeader.vue';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../store/app.store.ts';
 
 const appStore = useAppStore();
 const route = useRoute();
 
-const results = ref(null);
+const results = ref<SearchResults | null>(null);
 const alert = reactive({ type: '', msg: '' });
 
 const groups = computed(() => {
   if (!results.value) return [];
   const { exercises, sessions, blocks, users } = results.value;
-  const link = (path) => (item) => ({ ...item, to: `/dashboard/${path}/${item.id}` });
+  const link = (path: string) => (item: NamedRow) => ({
+    ...item,
+    to: `/dashboard/${path}/${item.id}`,
+  });
 
   return [
     { title: 'Exercises', items: exercises.map(link('exercises')) },
@@ -33,7 +37,7 @@ const groups = computed(() => {
 
 watch(() => route.query.q, search, { immediate: true });
 
-async function search(q) {
+async function search(q: LocationQueryValue | LocationQueryValue[] | undefined) {
   if (!q) return;
 
   try {
@@ -41,7 +45,7 @@ async function search(q) {
     alert.type = '';
     alert.msg = '';
 
-    const res = await api.get(`/api/v1/search?q=${encodeURIComponent(q)}`);
+    const res = await api.get(`/api/v1/search?q=${encodeURIComponent(String(q))}`);
     const json = await res.json();
 
     if (!res.ok) {
@@ -53,7 +57,7 @@ async function search(q) {
     }
 
     results.value = json.data[0];
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');

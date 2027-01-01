@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { CommentDetails, LogDetails, SessionDetails } from '../../types.ts';
 import { onMounted, ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import Backheader from './headers/Backheader.vue';
-import useAppStore from '../../store/app.store.js';
-import useUserStore from '../../store/user.store.js';
+import useAppStore from '../../store/app.store.ts';
+import useUserStore from '../../store/user.store.ts';
 import dayjs from 'dayjs';
 
 const appStore = useAppStore();
@@ -20,10 +21,10 @@ const alert = reactive({
   msg: '',
 });
 
-const currentSessionDetails = reactive({});
+const currentSessionDetails = reactive({} as SessionDetails);
 const currentLogStep = ref(0);
 const comment = ref('');
-const comments = ref([]);
+const comments = ref<CommentDetails[]>([]);
 const postACommentLoading = ref(false);
 const deleteACommentSelectedId = ref(-1);
 const deleteACommentSelectedIndex = ref(-1);
@@ -35,7 +36,7 @@ onMounted(async () => {
   // sessions
   const s = await getCurrentSessionDetails();
   Object.assign(currentSessionDetails, s);
-  currentSessionDetails.logs = s.logs.filter((x) => x.videos.length) || []; // only disable post with videos
+  currentSessionDetails.logs = s.logs.filter((x: LogDetails) => x.videos.length) || []; // only disable post with videos
 
   // comments
   const c = await fetchComments();
@@ -63,7 +64,7 @@ async function getCurrentSessionDetails() {
     const [result] = json.data;
 
     return result;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -97,9 +98,9 @@ async function deleteAComment() {
     deleteACommentLoading.value = false;
 
     comments.value = comments.value.filter(
-      (cur, index) => index != deleteACommentSelectedIndex.value,
+      (_cur, index) => index != deleteACommentSelectedIndex.value,
     );
-  } catch (e) {
+  } catch (e: any) {
     clearAndDismissDeleteACommentModal();
     deleteACommentLoading.value = false;
     alert.type = 'danger';
@@ -113,7 +114,7 @@ async function deleteAComment() {
 }
 
 function clearAndDismissDeleteACommentModal() {
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-comment'));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('delete-a-comment')!);
   modal.hide();
   deleteACommentLoading.value = false;
 }
@@ -136,7 +137,7 @@ async function fetchComments() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -177,7 +178,7 @@ async function postAComment() {
     json.data[0].username = userStore.user.username;
     comments.value.push(json.data[0]);
     comment.value = '';
-  } catch (e) {
+  } catch (e: any) {
     postACommentLoading.value = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {

@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import useUserStore from '../../store/user.store.js';
-import useAppStore from '../../store/app.store.js';
+import useUserStore from '../../store/user.store.ts';
+import useAppStore from '../../store/app.store.ts';
 
 const route = useRoute();
 const router = useRouter();
@@ -15,7 +15,7 @@ onMounted(() => {
     const connected = route.query.youtube === 'connected';
     appStore.showToast(connected ? 'YouTube is connected!' : 'YouTube was not connected.');
     router.push(appStore.redirect_url || '/dashboard/sessions');
-    appStore.redirect_url = null;
+    appStore.redirect_url = '';
     return;
   }
 
@@ -24,15 +24,15 @@ onMounted(() => {
 
   if (userData) {
     try {
-      const user = JSON.parse(userData);
+      const user = JSON.parse(String(userData));
 
-      appStore.appVersion = appVersion;
+      appStore.appVersion = appVersion as string | null;
       userStore.isLoggedIn = true;
       userStore.setUserInfo(user);
 
       if (appStore.redirect_url) {
         router.push(appStore.redirect_url);
-        appStore.redirect_url = null;
+        appStore.redirect_url = '';
         return;
       }
 
@@ -41,7 +41,7 @@ onMounted(() => {
       } else {
         router.push({ path: `/dashboard/profile/${user.username}` });
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to parse user data:', e);
       router.push({ path: '/login?error=parse_failed' });
     }

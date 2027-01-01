@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import Toast from '../components/dashboard/Toast.vue';
 import Loading from '../components/dashboard/Loading.vue';
-import useAppStore from '../store/app.store.js';
+import useAppStore from '../store/app.store.ts';
 
 const appStore = useAppStore();
 </script>

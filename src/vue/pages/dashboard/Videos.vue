@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { SessionDetails } from '../../types.ts';
 import { onMounted, reactive, ref } from 'vue';
-import useAppStore from '../../store/app.store.js';
-import useUserStore from '../../store/user.store.js';
-import api from '@utils/fetch-with-style.js';
+import useAppStore from '../../store/app.store.ts';
+import useUserStore from '../../store/user.store.ts';
+import api from '@utils/fetch-with-style.ts';
 import VideosAndProfileHeader from '../../components/dashboard/headers/VideosAndProfileHeader.vue';
 
 const appStore = useAppStore();
@@ -12,9 +13,7 @@ const alert = reactive({
   msg: '',
 });
 
-const sessions = ref(null);
-
-const sessionsPerWeek = ref(4);
+const sessions = ref<SessionDetails[] | null>(null);
 
 onMounted(async () => {
   appStore.loading = true;
@@ -48,7 +47,7 @@ async function sessionsWithVideos() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -60,7 +59,7 @@ async function sessionsWithVideos() {
 }
 
 const numberOfSessionsPerWeek = ref(appStore.numberOfSessionsPerWeek);
-function update(number) {
+function update(number: string) {
   appStore.numberOfSessionsPerWeek = parseInt(number);
   numberOfSessionsPerWeek.value = parseInt(number);
 }

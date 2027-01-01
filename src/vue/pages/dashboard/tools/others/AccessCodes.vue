@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
+import type { AccessCode } from '../../../../types.ts';
 import { ref, onMounted, reactive } from 'vue';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import api from '@utils/fetch-with-style.js';
-import useAppStore from '../../../../store/app.store.js';
+import api from '@utils/fetch-with-style.ts';
+import useAppStore from '../../../../store/app.store.ts';
 
 const appStore = useAppStore();
 
-const accessCodes = ref([]);
+const accessCodes = ref<AccessCode[]>([]);
 const name = ref('');
 const code = ref('');
 const loading = ref(false);
-const shownId = ref(null);
+const shownId = ref<number | null>(null);
 const alert = reactive({ type: '', msg: '' });
 
 onMounted(async () => {
@@ -33,7 +34,7 @@ async function getAccessCodes() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -64,7 +65,7 @@ async function addAccessCode() {
     code.value = '';
     alert.type = '';
     alert.msg = '';
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');
@@ -77,7 +78,7 @@ async function addAccessCode() {
   }
 }
 
-async function deleteAccessCode({ id, name }) {
+async function deleteAccessCode({ id, name }: AccessCode) {
   if (!window.confirm(`Delete the access code "${name}"?`)) return;
 
   try {
@@ -93,7 +94,7 @@ async function deleteAccessCode({ id, name }) {
     }
 
     accessCodes.value = accessCodes.value.filter((cur) => cur.id !== id);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     if (Array.isArray(e)) {
       alert.msg = e.map((cur) => cur.msg).join(' ');

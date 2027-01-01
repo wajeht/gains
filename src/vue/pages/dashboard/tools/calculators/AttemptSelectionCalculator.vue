@@ -1,22 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import { calculateAttempts } from '@utils/helpers.js';
-import useAppStore from '../../../../store/app.store.js';
+import { calculateAttempts } from '@utils/helpers.ts';
+import useAppStore from '../../../../store/app.store.ts';
 
 const appStore = useAppStore();
 
-const squat = ref(null);
-const bench = ref(null);
-const deadlift = ref(null);
-const result = ref(null);
+const squat = ref<number | null>(null);
+const bench = ref<number | null>(null);
+const deadlift = ref<number | null>(null);
+const result = ref<{ name: string; attempts: number[] }[] | null>(null);
 
 function calculate() {
   const step = appStore.unit.toggle ? 5 : 2.5;
   const lifts = [
-    { name: 'Squat', goal: squat.value },
-    { name: 'Bench', goal: bench.value },
-    { name: 'Deadlift', goal: deadlift.value },
+    { name: 'Squat', goal: squat.value! },
+    { name: 'Bench', goal: bench.value! },
+    { name: 'Deadlift', goal: deadlift.value! },
   ];
   result.value = lifts.map(({ name, goal }) => ({ name, attempts: calculateAttempts(goal, step) }));
 }

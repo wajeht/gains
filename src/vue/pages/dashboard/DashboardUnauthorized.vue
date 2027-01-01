@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
 import Backheader from '../../components/dashboard/headers/Backheader.vue';
 
@@ -9,7 +9,7 @@ function goBack() {
   if (route.query.back == null || route.query.back == undefined || route.query.back == 'null') {
     return window.history.go(-3);
   } else {
-    router.push(route.query.back);
+    router.push(String(route.query.back));
   }
 }
 </script>

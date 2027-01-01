@@ -1,22 +1,23 @@
-<script setup>
+<script setup lang="ts">
+import type { ApiKey } from '../../../../types.ts';
 import { reactive, ref, onMounted, onUpdated } from 'vue';
-import api from '@utils/fetch-with-style.js';
+import api from '@utils/fetch-with-style.ts';
 import Backheader from '../../../../components/dashboard/headers/Backheader.vue';
-import useAppStore from '../../../../store/app.store';
-import useUserStore from '../../../../store/user.store.js';
-import { sleep } from '@utils/helpers.js';
+import useAppStore from '../../../../store/app.store.ts';
+import useUserStore from '../../../../store/user.store.ts';
+import { sleep } from '@utils/helpers.ts';
 
 const appStore = useAppStore();
 const userStore = useUserStore();
 
 const alert = reactive({ type: '', msg: '' }); // prettier-ignore
 const deleteApiKeyLoading = ref(false);
-const deleteApiKeySelectedId = ref(null);
-const copyApiKeySelectedIndex = ref(null);
-const copyApiKeySelectedIcon = ref(null);
+const deleteApiKeySelectedId = ref<number | null>(null);
+const copyApiKeySelectedIndex = ref<number | null>(null);
+const copyApiKeySelectedIcon = ref(false);
 const requestApiKeyLoading = ref(false);
-const deleteApiKeySelectedIndex = ref(false);
-const apiKeys = ref([]);
+const deleteApiKeySelectedIndex = ref(-1);
+const apiKeys = ref<ApiKey[]>([]);
 const showApiKey = ref(false);
 const showApiKeyCurrentIndex = ref();
 
@@ -49,7 +50,7 @@ onUpdated(() => {
   alert.type = '';
 });
 
-function toggleShowApiKey(index) {
+function toggleShowApiKey(index: number) {
   showApiKeyCurrentIndex.value = index;
   showApiKey.value = !showApiKey.value;
 }
@@ -72,7 +73,7 @@ async function getApiKeys() {
     }
 
     return json.data;
-  } catch (e) {
+  } catch (e: any) {
     appStore.loading = false;
     alert.type = 'danger';
     if (Array.isArray(e)) {
@@ -107,7 +108,7 @@ async function requestApiKey() {
 
     requestApiKeyLoading.value = false;
     apiKeys.value.push(json.data[0]);
-  } catch (e) {
+  } catch (e: any) {
     alert.type = 'danger';
     requestApiKeyLoading.value = false;
     if (Array.isArray(e)) {
@@ -119,13 +120,13 @@ async function requestApiKey() {
   }
 }
 
-async function copyApiKey(index) {
+async function copyApiKey(index: number) {
   appStore.showToast(`Copied!`);
   copyApiKeySelectedIcon.value = true;
   let textarea = document.createElement('textarea');
   textarea.textContent = apiKeys.value[index]?.key;
   document.body.appendChild(textarea);
-  const selection = document.getSelection();
+  const selection = document.getSelection()!;
   const range = document.createRange();
   range.selectNode(textarea);
   selection.removeAllRanges();
@@ -160,8 +161,8 @@ async function deleteApiKey() {
     clearAndDismissDeleteApiKeyModal();
     deleteApiKeyLoading.value = false;
 
-    apiKeys.value = apiKeys.value.filter((cur, idx) => idx != deleteApiKeySelectedIndex.value);
-  } catch (e) {
+    apiKeys.value = apiKeys.value.filter((_cur, idx) => idx != deleteApiKeySelectedIndex.value);
+  } catch (e: any) {
     clearAndDismissDeleteApiKeyModal();
     deleteApiKeyLoading.value = false;
     alert.type = 'danger';
@@ -176,7 +177,7 @@ async function deleteApiKey() {
 
 function clearAndDismissDeleteApiKeyModal() {
   const modal = bootstrap.Modal.getOrCreateInstance(
-    document.getElementById('delete-api-key-modal'),
+    document.getElementById('delete-api-key-modal')!,
   );
   modal.hide();
 }
@@ -217,7 +218,7 @@ function clearAndDismissDeleteApiKeyModal() {
                     class="form-control"
                     :value="key.key"
                     :id="key.key"
-                    readonly="readonly"
+                    readonly
                   />
 
                   <!-- eye -->
