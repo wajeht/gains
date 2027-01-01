@@ -5,7 +5,6 @@ import CustomError from '../../api.errors.js';
 import logger from '../../../utils/logger.js';
 import { uploadToYouTube } from '../../../utils/youtube.js';
 import { pick } from 'lodash-es';
-import fs from 'fs';
 
 export async function createLogs(req, res) {
   const body = req.body;
@@ -24,50 +23,44 @@ export async function createLogs(req, res) {
 }
 
 export async function uploadAVideo(req, res) {
-  const { path: video_path } = req.file;
   const { user_id, session_id, exercise_name } = req.body;
   const { log_id } = req.params;
 
-  try {
-    // The video goes to this user's YouTube channel, so it has to be their own.
-    if (Number(user_id) !== Number(req.user.user_id)) {
-      throw new CustomError.UnauthorizedError('Unauthorized to upload for this user');
-    }
-
-    const [log] = await LogsQueries.getLogById(log_id);
-    if (log.user_id !== Number(user_id) || log.session_id !== Number(session_id)) {
-      throw new CustomError.NotFoundError('Log does not exist!');
-    }
-
-    const title = exercise_name ? `${exercise_name} - Workout` : 'Workout Video';
-    const youtubeData = await uploadToYouTube(user_id, video_path, title);
-
-    const inserted = await VideosQueries.insertVideo({
-      user_id,
-      log_id,
-      session_id,
-      youtube_video_id: youtubeData.youtube_video_id,
-      youtube_url: youtubeData.youtube_url,
-      youtube_embed_url: youtubeData.youtube_embed_url,
-      youtube_thumbnail: youtubeData.youtube_thumbnail,
-    });
-
-    fs.unlink(video_path, (err) => {
-      if (err) logger.error('failed to delete temp video file', { error: err.message });
-    });
-
-    logger.info(`User id ${user_id} uploaded video to YouTube: ${youtubeData.youtube_video_id}`);
-
-    res.status(StatusCodes.CREATED).json({
-      status: 'success',
-      request_url: req.originalUrl,
-      message: 'The resource was created successfully!',
-      data: inserted,
-    });
-  } catch (err) {
-    fs.unlink(video_path, () => {});
-    throw err;
+  if (!req.file) {
+    throw new CustomError.BadRequestError('Please choose a video to upload!');
   }
+
+  // The video goes to this user's YouTube channel, so it has to be their own.
+  if (Number(user_id) !== Number(req.user.user_id)) {
+    throw new CustomError.UnauthorizedError('Unauthorized to upload for this user');
+  }
+
+  const [log] = await LogsQueries.getLogById(log_id);
+  if (log.user_id !== Number(user_id) || log.session_id !== Number(session_id)) {
+    throw new CustomError.NotFoundError('Log does not exist!');
+  }
+
+  const title = exercise_name ? `${exercise_name} - Workout` : 'Workout Video';
+  const youtubeData = await uploadToYouTube(user_id, req.file.path, title);
+
+  const inserted = await VideosQueries.insertVideo({
+    user_id,
+    log_id,
+    session_id,
+    youtube_video_id: youtubeData.youtube_video_id,
+    youtube_url: youtubeData.youtube_url,
+    youtube_embed_url: youtubeData.youtube_embed_url,
+    youtube_thumbnail: youtubeData.youtube_thumbnail,
+  });
+
+  logger.info(`User id ${user_id} uploaded video to YouTube: ${youtubeData.youtube_video_id}`);
+
+  res.status(StatusCodes.CREATED).json({
+    status: 'success',
+    request_url: req.originalUrl,
+    message: 'The resource was created successfully!',
+    data: inserted,
+  });
 }
 
 export async function updatePrivateState(req, res) {
