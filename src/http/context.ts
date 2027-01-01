@@ -14,7 +14,10 @@ import { createHealthRepository, createHealthService } from './routes/health/ind
 import { createLogsRepository, createLogsService } from './routes/logs/index.ts';
 import { createSessionsRepository, createSessionsService } from './routes/sessions/index.ts';
 import { createSetsRepository, createSetsService } from './routes/sets/index.ts';
-import { createUsersRepository } from './routes/users/index.ts';
+import { createCommentsRepository, createCommentsService } from './routes/comments/index.ts';
+import { createFollowsRepository } from './routes/follows/index.ts';
+import { createMessagesRepository, createMessagesService } from './routes/messages/index.ts';
+import { createUsersRepository, createUsersService } from './routes/users/index.ts';
 import { createVideosRepository, createVideosService } from './routes/videos/index.ts';
 import { createCheckInsRepository, createCheckInsService } from './routes/check-ins/index.ts';
 import { createReportsRepository, createReportsService } from './routes/reports/index.ts';
@@ -78,6 +81,19 @@ export function createContext({
             checkIns: createCheckInsService({ repository: createCheckInsRepository(db) }),
             reports: createReportsService({ repository: createReportsRepository(db) }),
             search: createSearchService({ repository: createSearchRepository(db) }),
+            comments: createCommentsService({
+                repository: createCommentsRepository(db),
+                sessions,
+            }),
+            messages: createMessagesService({
+                repository: createMessagesRepository(db),
+                users,
+            }),
+            users: createUsersService({
+                repository: users,
+                follows: createFollowsRepository(db),
+                sessions,
+            }),
             close: () => db.$client.close(),
         };
     } catch (error) {

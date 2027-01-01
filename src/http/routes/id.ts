@@ -1,15 +1,18 @@
-import { validator } from 'hono/validator';
+import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 
-export const recordId = z
+const id = z
     .string()
     .regex(/^[1-9]\d*$/)
     .transform(Number)
     .pipe(z.int().positive());
 
-export function idParam(error = 'Invalid ID.') {
-    return validator('param', (value, c) => {
-        const id = recordId.safeParse(value.id);
-        return id.success ? { id: id.data } : c.json({ error }, 400);
+export function idParam() {
+    return zValidator('param', z.object({ id }), (result, c) => {
+        if (!result.success) return c.json({ error: 'Invalid ID.' }, 400);
     });
+}
+
+export function usernameParam() {
+    return zValidator('param', z.object({ username: z.string().toLowerCase().max(30) }));
 }
